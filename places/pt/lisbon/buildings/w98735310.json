@@ -30,7 +30,7 @@
       ],
       "top": 3.0,
       "roof": "flat",
-      "roofColor": "#7b5448"
+      "roofColor": "#78574b"
     },
     {
       "outline": [
@@ -55,7 +55,7 @@
       "roof": "slope",
       "roofHeight": 4.5,
       "slopeToward": 296,
-      "roofColor": "#7b5448"
+      "roofColor": "#cf947a"
     },
     {
       "outline": [
@@ -80,7 +80,7 @@
       "roof": "slope",
       "roofHeight": 4.5,
       "slopeToward": 115,
-      "roofColor": "#c98d73"
+      "roofColor": "#cf947a"
     }
   ]
 }

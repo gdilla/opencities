@@ -29,7 +29,7 @@
       ],
       "top": 7.0,
       "roof": "flat",
-      "roofColor": "#93847e",
+      "roofColor": "#86827f",
       "windows": "none"
     },
     {
@@ -53,7 +53,7 @@
       ],
       "top": 4.0,
       "roof": "flat",
-      "roofColor": "#665c58",
+      "roofColor": "#665d59",
       "windows": "none"
     }
   ]
