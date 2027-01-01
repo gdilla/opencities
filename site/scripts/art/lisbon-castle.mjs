@@ -14,6 +14,12 @@ const WALL = "flood #b5a486", TOWER = "flood #c0b092", INNER = "ashlar #ab9b7f",
 /** Battlements are one step off their wall's color, so the light version doesn't smooth them into the wall. */
 const crest = (m) => m.replace(/[0-9a-f]$/, (c) => (c === "f" ? "e" : (parseInt(c, 16) + 1).toString(16)));
 
+/** A color made lighter or darker, and a little redder or grayer. */
+const tone = (m, by, warm = 0) => m.replace(/[0-9a-f]{6}$/, (h) => [0, 2, 4].map((i) => min(255, round(parseInt(h.slice(i, i + 2), 16) * by + [warm, 0, -warm][i / 2])).toString(16).padStart(2, "0")).join(""));
+/** The same numbers on every run. */
+let seed = 7;
+const dice = () => { seed = (seed * 48271) % 2147483647; return seed / 2147483647; };
+
 const scene = JSON.parse(readFileSync(new URL("../../../places/pt/lisbon/scene.json", import.meta.url), "utf8")), { center } = JSON.parse(readFileSync(new URL("../../../places/pt/lisbon/place.json", import.meta.url), "utf8"));
 if (!scene.hills.fine) throw new Error("Run lisbon-castle-ground.mjs first. The walls stand on the finer ground.");
 const KX = 111320 * cos((center[0] * PI) / 180), high = groundFrom(scene.hills), east = (AT[1] - center[1]) * KX, north = (AT[0] - center[0]) * 111320;
@@ -43,6 +49,16 @@ const tools = (d) => {
       s.skin(c, [[f.at(u, z - 0.18, d1), f.at(v, z - 0.18, d1), f.at(v, z - 0.18, d0), f.at(u, z - 0.18, d0)], [f.at(u + 0.2, z, d1 - 0.2), f.at(v - 0.2, z, d1 - 0.2), f.at(v - 0.2, z, d0 + 0.2), f.at(u + 0.2, z, d0 + 0.2)]]);
     }
   };
+  /** Old masonry: patches of other stone, a few blocks wide with ragged ends, and stains that run down from the battlements. `spot` gives the place of a point `u` meters along and `v` meters up, a little in front of the wall. */
+  const aged = (m, spot, long, tall, holes = [], stains = true) => {
+    const tones = [tone(m, 0.83, -4), tone(m, 0.91, 8), tone(m, 1.1, 0), tone(m, 0.91, -7)], put = (c, a, b, y0, y1) => { a = max(a, 0.05); b = min(b, long - 0.05); y0 = max(y0, 0.02); y1 = min(y1, tall - 0.02); if (b - a > 0.2 && y1 > y0 + 0.05 && !holes.some((h) => h.u0 < b && h.u1 > a && h.y0 < y1 && h.y1 > y0)) s.quad(c, spot(a, y0), spot(b, y0), spot(b, y1), spot(a, y1)); };
+    for (let n = round((long * tall) / 11); n > 0; n--) {
+      const u = dice() * long, rows = 2 + Math.floor(dice() * 5), v = Math.floor((dice() * tall) / 0.42) * 0.42, half = 0.7 + dice() * 1.5, c = tones[Math.floor(dice() * 4)];
+      for (let j = 0; j < rows; j++) { const w = half * (0.55 + 0.6 * sin(((j + 0.7) / (rows + 0.4)) * PI)); put(c, u - w - dice() * 0.5, u + w + dice() * 0.5, v + j * 0.42, v + (j + 1) * 0.42); }
+    }
+    if (stains) for (let u = dice() * 2; u < long; u += 0.9 + dice() * 3.2) { const w = 0.12 + dice() * 0.3, y = tall - 0.6 - dice() * min(3.6, tall * 0.4); put(tone(m, 0.78, -2), u, u + w, y, tall); }
+  };
+  const onWall = (f, a, z0) => (u, v) => f.at(a + u, z0 + v, 0.025);
   /** A narrow slit for an archer, or an arched door with `w` and `tall`. */
   const slit = (f, u, y, { w = 0.28, tall = 1.5, arch = false, deep = 0.6 } = {}) => ({ u0: u - w / 2, u1: u + w / 2, y0: y, y1: y + tall, deep, arch, fill: (h, e) => k.pane(DARK, f, h.u0, h.u1, h.y0, h.y1, e) });
   /** A square tower over a plan that runs counterclockwise, with battlements that end at `top`. */
@@ -51,6 +67,7 @@ const tools = (d) => {
     around(plan).forEach((f, i) => {
       const holes = [...slits.filter((q) => q[0] === i).map(([, u, y, o]) => slit(f, u * f.long, y, o)), ...doors.filter((q) => q[0] === i).map(([, u, y, w, tall]) => slit(f, u * f.long, y, { w, tall, arch: true, deep: 0.8 }))];
       k.wall(m, f, 0, f.long, z0, deck && i === 2 ? deck : walk, 0, holes);
+      if (!deck || i !== 2) { const low = max(z0, walk - 19); aged(m, onWall(f, 0, low), f.long, walk - low, holes.map((h) => ({ ...h, y0: h.y0 - low, y1: h.y1 - low }))); }
       if (crests[i]) merlons(m, f, 0, f.long, top);
     });
     k.lid(floor, plan, deck ?? walk);
@@ -66,7 +83,7 @@ const tools = (d) => {
     over.forEach((p, i) => d.roof(TILE, [...p, eaves], [...over[(i + 1) % over.length], eaves], [...c, tip]));
   };
   /** A wall along a line, with its outside on the right: a face, a walk on top, a low inner curb and battlements that end at `top`. `top` can be one height for each corner. */
-  const curtain = (line, top, { m = WALL, back = INNER, thick = 2.4, crests = true, curb = 0.5, holes = [], inner, deep } = {}) => {
+  const curtain = (line, top, { m = WALL, old = true, back = INNER, thick = 2.4, crests = true, curb = 0.5, holes = [], inner, deep } = {}) => {
     const behind = inner ?? beside(line, -thick), at = (i) => (typeof top === "number" ? top : top[i]);
     for (let i = 0; i + 1 < line.length; i++) {
       const f = side(line[i], line[i + 1]), b = side(behind[i + 1], behind[i]), z0 = deep ?? foot([line[i], line[i + 1], behind[i + 1], behind[i]]), t0 = at(i), t1 = at(i + 1), n = t0 === t1 ? 1 : max(1, round(f.long / (Math.abs(t1 - t0) > f.long / 5 ? 1.35 : 2.6)));
@@ -74,6 +91,7 @@ const tools = (d) => {
         const [u, v] = [j / n, (j + 1) / n], t = mix(t0, t1, (j + 0.5) / n), walk = t - 1.75, q = (g, r) => g.plan(r * g.long), cut = holes.filter((h) => h[0] === i && n === 1);
         k.wall(m, f, u * f.long, v * f.long, z0, walk, 0, cut.map(([, c, y, w, tall, through]) => (through ? { u0: c * f.long - w / 2, u1: c * f.long + w / 2, y0: y, y1: y + tall, arch: true, deep: thick, open: true } : slit(f, c * f.long, y, { w, tall, arch: w > 0.5 }))));
         k.wall(back, b, (1 - v) * b.long, (1 - u) * b.long, z0, walk, 0, cut.filter((h) => h[5]).map(([, c, y, w, tall]) => ({ u0: (1 - c) * b.long - w / 2, u1: (1 - c) * b.long + w / 2, y0: y, y1: y + tall, arch: true, deep: 0.01, open: true })));
+        if (old && !j) { const all = min(t0, t1) - 1.75 - (n > 1 ? 0.5 : 0), y = (c) => ({ u0: c[1] * f.long - c[3] / 2, u1: c[1] * f.long + c[3] / 2, y0: c[2] - z0, y1: c[2] + c[4] - z0 }); aged(m, onWall(f, 0, z0), f.long, all - z0, cut.map(y)); aged(back, onWall(b, 0, z0), b.long, all - z0, cut.map((c) => ({ ...y(c), u0: (1 - c[1]) * b.long - c[3] / 2, u1: (1 - c[1]) * b.long + c[3] / 2 })), false); }
         d.roof(PATH, [...q(f, u), walk], [...q(f, v), walk], [...q(b, 1 - v), walk], [...q(b, 1 - u), walk]);
         // The steps of a walk that climbs, and the ends of the wall.
         for (const [r, sign] of [[u, -1], [v, 1]]) d.face(m, [f.t[0] * sign, 0, -f.t[1] * sign], up(q(f, r), r === u && j === 0 || r === v && j === n - 1 ? z0 : walk - 0.9), up(q(b, 1 - r), r === u && j === 0 || r === v && j === n - 1 ? z0 : walk - 0.9), up(q(b, 1 - r), walk), up(q(f, r), walk));
@@ -91,7 +109,7 @@ const tools = (d) => {
     const w = 3, h = 2, top = z + tall - 0.3, v = (a, b) => [x + 0.1 + a * w * 0.94, top - b * h, -(y + a * w * 0.34 + 0.16 * sin(a * 7))], rim = [[0, 0], [0.5, 0], [1, 0], [1, 0.5], [1, 1], [0.5, 1], [0, 1], [0, 0.5]];
     rim.forEach((p, i) => { const q = rim[(i + 1) % 8], m = i % 2 ? WHITE : "paint #1f1f21", t = [v(0.5, 0.5), v(...p), v(...q)]; s.tri(m, ...t); s.tri(m, t[0], t[2], t[1]); });
   };
-  return { merlons, slit, tower, roofed, curtain, low, pole, up };
+  return { aged, onWall, merlons, slit, tower, roofed, curtain, low, pole, up };
 };
 /** Corners in any order around, made to run counterclockwise. */
 const ring = (...list) => { const p = pxs(...list), a = p.reduce((t, [x, y], i) => { const [u, v] = p[(i + 1) % p.length]; return t + x * v - u * y; }, 0); return a < 0 ? p.reverse() : p; };
@@ -100,7 +118,7 @@ const box = (nw, ne, se, sw) => ring(nw, sw, se, ne);
 
 function castle(d) {
   const middle = (plan) => [0, 1].map((j) => plan.reduce((t, p) => t + p[j], 0) / plan.length);
-  const { k, s } = d, { tower, roofed, curtain, low, pole, merlons, up } = tools(d);
+  const { k, s } = d, { aged, onWall, tower, roofed, curtain, low, pole, merlons, up } = tools(d);
   // ---------- Towers ----------
   // Torre de Ulisses, with the camera obscura's dark turret on its roof.
   const ulisses = box([843, 1350], [998, 1346], [1003, 1497], [845, 1502]);
@@ -165,6 +183,11 @@ function castle(d) {
     const [a, b] = [BARBICAN[i], BARBICAN[i + 1]], f = side(a, b), t = tops[i], plainly = i > 9, edge = plainly ? t : t - 0.9, flat = plainly ? t : t - 1.75;
     s.quad(BATTER, up(toe[i], deep[i]), up(toe[i + 1], deep[i + 1]), up(b, brk[i + 1]), up(a, brk[i]));
     s.quad(WALL, up(a, brk[i]), up(b, brk[i + 1]), up(b, edge), up(a, edge));
+    if (f.long > 3) {
+      const e = f.out, lean = (u, v) => { const r = u / f.long, t = v / 6, mixed = (g) => mix(g[i], g[i + 1], r), at = (l, j) => mix(l[i][j], l[i + 1][j], r), z = mix(mixed(deep), mixed(brk), t), x = mix(at(toe, 0), at(BARBICAN, 0), t) + e[0] * 0.05, y = mix(at(toe, 1), at(BARBICAN, 1), t) + e[1] * 0.05; return [x, z, -y]; };
+      aged(BATTER, lean, f.long, 6, [], false);
+      const from = max(brk[i], brk[i + 1]); aged(WALL, onWall(f, 0, from), f.long, edge - from);
+    }
     d.roof(PATH, [...a, edge], [...b, edge], [...behind[i + 1], edge], [...behind[i], edge]);
     if (!plainly) { const back = side(behind[i + 1], behind[i]); k.pane(INNER, back, 0, back.long, flat, edge, 0); merlons(WALL, f, 0, f.long, t, { low: 0.02, tall: 0.88, w: 1.9, gap: 0.3, d0: -0.7 }); }
     // Tall slits with brick edges in the south and east.
@@ -210,7 +233,7 @@ function lourenco(d) {
 
 /** The walls that hold up the terraces, with a parapet to lean on, and the paving behind them. */
 function terraces(d) {
-  grounds(d); shelter(d);
+  grounds(d); soften(d); shelter(d);
   const { s } = d, { up } = tools(d);
   for (const wall of [TERRACE_WALL, SITE_WALL]) {
     const line = wall.map(([x, y]) => [x, y]), inner = beside(line, -0.6), strip = beside(line, -4.6), toe = beside(line, 0.5);
@@ -237,6 +260,16 @@ function grounds(d) {
       const square = [(p) => u(p), (p) => 1 - u(p), (p) => v(p), (p) => 1 - v(p)].reduce((l, k) => cut(l, k, on), tri);
       for (const half of [(p) => 1 - u(p) - v(p), (p) => u(p) + v(p) - 1]) { const q = cut(square, half, on); if (q.length > 2) d.roof(m, ...q.map((p) => [...p, floor(p) + lift])); }
     }
+  }
+}
+
+/** Smooth light for the ground, so the folds of the map's squares don't show. */
+function soften(d) {
+  const folded = groundFrom(scene.hills, true), up = (x, y) => folded([(x + east) * 2, (y + north) * 2]), { sets } = d.s, normals = (d.s.normals = new Map());
+  for (const m of new Set(GROUNDS.map((g) => g.m))) {
+    const list = sets.get(m), out = [];
+    for (let i = 0; i < list.length; i += 3) { const [x, y] = [list[i], -list[i + 2]], a = (up(x + 2.5, y) - up(x - 2.5, y)) / 5, b = (up(x, y + 2.5) - up(x, y - 2.5)) / 5, l = hypot(a, b, 1); out.push(-a / l, 1 / l, b / l); }
+    normals.set(m, out);
   }
 }
 
