@@ -44,11 +44,11 @@
           -9.1349938
         ]
       ],
-      "top": 24.0,
+      "top": 23.5,
       "roof": "slope",
-      "roofHeight": 4.0,
+      "roofHeight": 3.0,
       "slopeToward": 269,
-      "roofColor": "#cd9278"
+      "roofColor": "#c98d73"
     }
   ]
 }

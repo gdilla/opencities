@@ -34,9 +34,9 @@
       ],
       "top": 16.5,
       "roof": "gable",
-      "roofHeight": 3.5,
+      "roofHeight": 3.0,
       "ridge": "short",
-      "roofColor": "#af7761"
+      "roofColor": "#ac755f"
     }
   ]
 }

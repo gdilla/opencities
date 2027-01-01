@@ -40,7 +40,7 @@
       "roof": "slope",
       "roofHeight": 2.5,
       "slopeToward": 94,
-      "roofColor": "#c4866c"
+      "roofColor": "#c28368"
     },
     {
       "outline": [
@@ -73,7 +73,7 @@
       "roof": "slope",
       "roofHeight": 3.0,
       "slopeToward": 186,
-      "roofColor": "#ada7a3"
+      "roofColor": "#b2aca9"
     },
     {
       "outline": [
@@ -102,7 +102,7 @@
       "roof": "slope",
       "roofHeight": 4.5,
       "slopeToward": 6,
-      "roofColor": "#c4866c"
+      "roofColor": "#c28368"
     },
     {
       "outline": [
@@ -125,9 +125,9 @@
       ],
       "top": 27.5,
       "roof": "slope",
-      "roofHeight": 6.0,
+      "roofHeight": 5.5,
       "slopeToward": 184,
-      "roofColor": "#c4866c"
+      "roofColor": "#c28368"
     }
   ]
 }

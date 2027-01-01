@@ -35,7 +35,7 @@
       "top": 15.5,
       "roof": "gable",
       "roofHeight": 2.0,
-      "roofColor": "#b78069"
+      "roofColor": "#b68069"
     },
     {
       "outline": [
@@ -60,7 +60,7 @@
       "roof": "gable",
       "roofHeight": 3.5,
       "ridge": "short",
-      "roofColor": "#b78069"
+      "roofColor": "#b68069"
     }
   ]
 }
