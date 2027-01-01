@@ -12,11 +12,11 @@
       "outline": [
         [
           38.7294792,
-          -9.1352672
+          -9.135273
         ],
         [
-          38.7295093,
-          -9.1352638
+          38.7295098,
+          -9.1352695
         ],
         [
           38.7295134,
@@ -27,11 +27,11 @@
           -9.1353219
         ]
       ],
-      "top": 17.0,
+      "top": 16.5,
       "roof": "slope",
-      "roofHeight": 3.0,
+      "roofHeight": 3.5,
       "slopeToward": 275,
-      "roofColor": "#8b6f66"
+      "roofColor": "#836359"
     },
     {
       "outline": [
@@ -44,19 +44,19 @@
           -9.1352149
         ],
         [
-          38.7295093,
-          -9.1352638
+          38.7295098,
+          -9.1352695
         ],
         [
           38.7294792,
-          -9.1352672
+          -9.135273
         ]
       ],
-      "top": 17.0,
+      "top": 16.5,
       "roof": "slope",
       "roofHeight": 0.5,
       "slopeToward": 95,
-      "roofColor": "#aba3a0"
+      "roofColor": "#ada7a3"
     },
     {
       "outline": [
@@ -81,7 +81,7 @@
       "roof": "slope",
       "roofHeight": 2.0,
       "slopeToward": 185,
-      "roofColor": "#7a594e"
+      "roofColor": "#78574b"
     },
     {
       "outline": [
@@ -106,7 +106,7 @@
       "roof": "slope",
       "roofHeight": 3.0,
       "slopeToward": 5,
-      "roofColor": "#7a594e"
+      "roofColor": "#78574b"
     },
     {
       "outline": [
@@ -130,8 +130,8 @@
       "top": 17.5,
       "roof": "slope",
       "roofHeight": 5.0,
-      "slopeToward": 6,
-      "roofColor": "#cdc7c3"
+      "slopeToward": 5,
+      "roofColor": "#c8c5c2"
     }
   ]
 }

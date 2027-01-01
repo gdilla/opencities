@@ -9,11 +9,12 @@ const { colors, roofs } = read("./lisbon-roofs.json"), scene = read(file);
 
 /** Above the numbers that the map gives to buildings with sections, as `withoutWindows` in builder/windowless.mjs does it. */
 const OWN = 100_000;
-// On a second run the sections of the first one are replaced, and keep their building's number.
-const before = new Map(scene.parts.filter((p) => p[8] >= OWN && roofs[p[9]]).map((p) => [p[9], p[8]]));
-const parts = scene.parts.filter((p) => !before.has(p[9])), gone = [...(scene.gone ?? [])], old = new Set(gone), buildings = [];
-const drawn = (id, number) => { for (const [top, roof, rise, turn, color, ...ring] of roofs[id]) parts.push([top, 0, roof, rise, turn, 0, "", colors[color], number, id, ...ring]); };
-for (const [id, number] of before) drawn(id, number);
+const parts = [], gone = [...(scene.gone ?? [])], old = new Set(gone), buildings = [], done = new Set();
+/** An empty list is an outline where both the scan and the photo show open ground. */
+const draw = (id, number, look, wall) => { for (const [top, roof, rise, turn, color, ...ring] of roofs[id]) parts.push([top, 0, roof, rise, turn, look, wall, colors[color], number, id, ...ring]); done.add(id); };
+
+// A building that has sections already, from the map or from an earlier run, keeps its number, its windows and the color of its walls.
+for (const p of scene.parts) if (!roofs[p[9]]) parts.push(p); else if (!done.has(p[9])) draw(p[9], p[8], p[5], p[6]);
 
 let at = -1, filled = 0;
 scene.buildings.forEach((b, i) => {
@@ -22,9 +23,8 @@ scene.buildings.forEach((b, i) => {
   // Its number stays taken, so no other building changes its look.
   gone.push(at);
   if (i < scene.filled) filled++;
-  drawn(b[0], OWN + at);
+  if (!done.has(b[0])) draw(b[0], OWN + at, 0, "");
 });
 if (scene.filled !== undefined) scene.filled -= filled;
 writeFileSync(new URL(file, import.meta.url), JSON.stringify({ ...scene, buildings, parts, gone: gone.sort((a, b) => a - b) }));
-const count = new Set(parts.filter((p) => p[8] >= OWN && roofs[p[9]]).map((p) => p[9])).size;
-console.log(`${count} of ${Object.keys(roofs).length} buildings have their measured roof, in ${parts.length} sections on the whole map.`);
+console.log(`${done.size} buildings have their measured roof. The whole map has ${parts.length} sections.`);
