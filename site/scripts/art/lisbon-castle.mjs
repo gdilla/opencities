@@ -5,7 +5,8 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { groundFrom } from "../../../packages/opencities/src/builder/bridges.mjs";
-import { AT, BARBICAN as FROM_NORTH, pxs, SITE_WALL, TERRACE_WALL } from "./lisbon-castle-plan.mjs";
+import { AT, BARBICAN as FROM_NORTH, GROUNDS, pxs, SITE_WALL, TERRACE_WALL } from "./lisbon-castle-plan.mjs";
+import { ShapeUtils, Vector2 } from "three";
 import { around, landmark, mix, side } from "./london-kit.mjs";
 
 const { hypot, max, min, cos, sin, round, PI } = Math;
@@ -140,10 +141,16 @@ function castle(d) {
   curtain(pxs([865, 900], [899, 756]), 106.4, { thick: 2.4, m: INNER, holes: [[0, 0.6, 97.2, 2.2, 3.4, true]] });
   // The wall with the arched gate that closes the moat in the northeast.
   curtain(pxs([1880, 402], [1786, 420], [1732, 434], [1640, 464], [1530, 490]), [98.75, 98.75, 98.75, 98.75, 99.3], { thick: 2.1, holes: [[2, 0.5, 89.4, 3, 4.1, true]] });
+  // That wall goes on along the north of the hill to a small tower.
+  curtain([[97.5, 51], [93, 52], [88, 51.2], [82, 49.6], [76, 47.6]], [96.6, 96.6, 96.6, 97, 97.3], { thick: 1.6 });
+  tower([[69.6, 48.4], [70.6, 42.4], [76.4, 44.2], [75, 49]], 97.5, { m: WALL });
+  curtain([[70.4, 44.6], [66, 41.6], [60, 38.4], [52, 35.6], [46.5, 34.6]], [97.4, 97.4, 97.6, 98.2, 98.75], { thick: 2 });
+  tower([[108.2, 57.6], [108, 51.8], [116.2, 51.6], [116.4, 57.2]], 94.3, { m: WALL });
   // Walls of the rooms that once stood against the south wall, and the low building there.
   const plain = (line, top, thick) => { for (let i = 0; i + 1 < line.length; i++) { const f = side(line[i], line[i + 1]); d.curb(INNER, f, 0, f.long, foot([line[i], line[i + 1]]), top, -thick / 2, thick / 2); } };
   plain(pxs([440, 1168], [760, 1199], [950, 1215]), 104.55, 1.3); plain(pxs([498, 1186], [498, 1318]), 104.5, 1.1); plain(pxs([1030, 1206], [1038, 1320]), 104.45, 1.1);
   { const plan = box([1054, 1232], [1345, 1204], [1350, 1288], [1054, 1306]); d.prism(INNER, "slate #776a60", plan, foot(plan), 99.65); }
+  plain([[62.5, 46.5], [62.5, 54], [77.5, 56.2], [80.5, 51.2]], 90.9, 1);
   // The small outwork below the northern towers.
   low(pxs([735, 222], [858, 250], [892, 262], [880, 345]), 1.6, 0.8); low(pxs([735, 222], [752, 290]), 1.6, 0.8);
 
@@ -203,6 +210,7 @@ function lourenco(d) {
 
 /** The walls that hold up the terraces, with a parapet to lean on, and the paving behind them. */
 function terraces(d) {
+  grounds(d); shelter(d);
   const { s } = d, { up } = tools(d);
   for (const wall of [TERRACE_WALL, SITE_WALL]) {
     const line = wall.map(([x, y]) => [x, y]), inner = beside(line, -0.6), strip = beside(line, -4.6), toe = beside(line, 0.5);
@@ -216,6 +224,54 @@ function terraces(d) {
   }
 }
 
+/** The lawns, paths, yards and terraces of the castle, laid on the map's own ground, whose folds they follow. */
+function grounds(d) {
+  const { s } = d, cell = scene.hills.half * 2 / (scene.hills.across - 1) / scene.hills.fine.across, folded = groundFrom(scene.hills, true), floor = ([x, y]) => folded([(x + east) * 2, (y + north) * 2]) + scene.hills.low;
+  // The corner of the map's fine squares, in meters from AT.
+  const [x0, y0] = [-scene.hills.half - east, scene.hills.half - north];
+  const cut = (list, keep, cross) => list.flatMap((p, i) => { const q = list[(i + 1) % list.length], a = keep(p), b = keep(q); return [...(a >= 0 ? [p] : []), ...(a >= 0 !== b >= 0 ? [cross(p, q, a / (a - b))] : [])]; }), on = (p, q, t) => [mix(p[0], q[0], t), mix(p[1], q[1], t)];
+  for (const { m, lift, plan } of GROUNDS) for (const t of ShapeUtils.triangulateShape(plan.map((p) => new Vector2(...p)), [])) {
+    const tri = t.map((i) => plan[i]), xs = tri.map((p) => p[0]), ys = tri.map((p) => p[1]);
+    for (let i = Math.floor((min(...xs) - x0) / cell); x0 + i * cell < max(...xs); i++) for (let j = Math.floor((y0 - max(...ys)) / cell); y0 - j * cell > min(...ys); j++) {
+      const u = (p) => (p[0] - x0) / cell - i, v = (p) => (y0 - p[1]) / cell - j;
+      const square = [(p) => u(p), (p) => 1 - u(p), (p) => v(p), (p) => 1 - v(p)].reduce((l, k) => cut(l, k, on), tri);
+      for (const half of [(p) => 1 - u(p) - v(p), (p) => u(p) + v(p) - 1]) { const q = cut(square, half, on); if (q.length > 2) d.roof(m, ...q.map((p) => [...p, floor(p) + lift])); }
+    }
+  }
+}
+
+/** The museum's old buildings on the terrace, with flat terracotta roofs, and the white shelter over the archaeological site. */
+function museum(d) {
+  const { k } = d, CREAM = "stone #d9cfba", CLAY = "slate #c98767", GRAY = "slate #8d8b85";
+  for (const [plan, roof, z] of [
+    [[[-46.6, -62.8], [-36.4, -62.8], [-35.6, -50], [-32.9, -37.4], [-43.6, -33.6], [-46.4, -46]], CLAY, 97],
+    [[[-47.8, -96.4], [-38.8, -97], [-34, -97], [-32.4, -88], [-35.5, -82], [-45, -77], [-47.8, -76.6]], CLAY, 100.95],
+    [[[-38.8, -123], [-29.3, -123], [-28.3, -96.4], [-32.4, -88], [-34, -97], [-38.8, -97]], CLAY, 100.95],
+    [[[-47.9, -122.6], [-38.9, -122.6], [-38.9, -96.6], [-47.9, -96.6]], GRAY, 98.35],
+    [[[-48.2, -143.6], [-38.2, -143.6], [-38.2, -122.8], [-47.6, -122.8]], CLAY, 98.2],
+  ]) {
+    const z0 = foot(plan);
+    for (const f of around(plan)) {
+      const n = Math.floor(f.long / 4.2), top = min(z, 97), holes = f.long > 5 ? Array.from({ length: n }, (_, i) => { const u = ((i + 0.5) / n) * f.long, base = ground(f.plan(u)) + 0.9; return top - base > 3 ? { u0: u - 0.55, u1: u + 0.55, y0: base, y1: base + 2.3, arch: true, deep: 0.35, fill: (h, e) => k.pane(DARK, f, h.u0, h.u1, h.y0, h.y1, e) } : null; }).filter(Boolean) : [];
+      k.wall(CREAM, f, 0, f.long, z0, z, 0, holes);
+      d.curb(CREAM, f, 0, f.long, z - 0.02, z + 0.75, -0.35, 0);
+    }
+    k.lid(roof, plan, z);
+  }
+}
+function shelter(d) {
+  const { k } = d, SLAT = "metal #6d7275", plan = [[85.6, 21.6], [108.8, 25.4], [107, 36.4], [103, 35.9], [102.6, 38.6], [91, 38], [91, 34.6], [82.6, 33.6]];
+  const yards = [[[87.4, 28.2], [92.4, 29], [91.8, 33.6], [86.8, 32.8]], [[98.8, 27.4], [104.6, 28.4], [103.9, 33.4], [98.1, 32.4]]];
+  // White walls that hang a little over the ground, around two open yards, under a white frame with dark slats.
+  for (const list of [plan, ...yards.map((y) => [...y].reverse())]) for (const f of around(list)) { k.pane(WHITE, f, 0, f.long, 88.6, 91.75, 0); const g = side(f.plan(f.long, -0.25), f.plan(0, -0.25)); k.pane(WHITE, g, 0, g.long, 88.6, 91.75, 0); d.roof(WHITE, [...f.plan(0), 91.75], [...f.plan(f.long), 91.75], [...f.plan(f.long, -0.25), 91.75], [...f.plan(0, -0.25), 91.75]); }
+  d.deck(WHITE, plan, yards, 91.45);
+  for (const [a, b, c, e] of [[[84.3, 32.9], [86.2, 23], [88, 23.3], [86.2, 33.1]], [[93.2, 33.8], [94.8, 24.4], [97, 24.7], [95.3, 34.1]], [[105, 35], [106.6, 26], [107.8, 26.2], [106.2, 35.3]], [[89, 27.4], [89.6, 23.6], [93.6, 24.2], [93, 28]], [[98.2, 26.5], [98.6, 24.9], [105.5, 26], [105.2, 27.6]], [[92, 37.3], [92, 35.4], [96.6, 35.9], [96.6, 37.6]], [[97.6, 37.7], [97.6, 36], [102, 36.5], [101.8, 37.9]]]) d.roof(SLAT, [...a, 91.5], [...b, 91.5], [...c, 91.5], [...e, 91.5]);
+  // The foundations of the houses that stood here, in low walls.
+  const wall = (...line) => line.slice(1).forEach((b, i) => { const f = side(line[i], b); d.curb(INNER, f, 0, f.long, 86, 88.15, -0.3, 0.3); });
+  wall([85.4, 17.6], [101, 18.6], [117.6, 20]); wall([91, 10.6], [104, 12], [117.6, 14.2]); wall([88, 17.8], [91, 10.6]); for (const [x, y, z, w] of [[96, 18.3, 97.4, 11.2], [104.6, 18.9, 105.8, 12.2], [110.4, 19.4, 111.4, 13.2], [117.6, 20, 118, 14.2]]) wall([x, y], [z, w]);
+  wall([121.6, 28.4], [130.6, 27.2], [130.4, 9], [122.4, 12.4], [121.6, 28.4]); wall([122, 20.4], [130.5, 19]); wall([97.4, 9.4], [105.6, 9.6], [105.4, 3.4], [98.2, 2.6], [97.4, 9.4]);
+}
+
 const SOURCE = { source: "https://geo.dgterritorio.gov.pt/wms/ortos2025", license: "CC-BY-4.0", credit: "Direção-Geral do Território, Ortofotos 25 cm, Portugal Continental, 2025", by: "ee02217" };
 const ABOUT = "Drawn in code by site/scripts/art/lisbon-castle.mjs. Corners are read from the 2025 aerial photo and the ground from the 2024 laser scan, both by Direção-Geral do Território, and the long walls are OpenStreetMap's. Heights of towers, walls, walks and bridges come from the surface model of the same scan, half a meter per cell. Arrow slits, doors, colors and the number of battlements are estimated from openly licensed photos.";
 await landmark(castle, {
@@ -223,6 +279,7 @@ await landmark(castle, {
   replaces: ["r19072289", "r19072290", "r19072291", "r19072297", "r19072299"], notes: ABOUT,
   parts: [
     { draw: lourenco, id: "torre-de-sao-lourenco", name: "Torre de São Lourenço", building: "w591833135", hollow: true, ...SOURCE },
+    { draw: museum, id: "nucleo-museologico-do-castelo", name: "Núcleo Museológico do Castelo de São Jorge", building: "w168984058", hollow: true, ...SOURCE },
     { draw: terraces, id: "castelo-de-sao-jorge-walls", name: "Castelo de São Jorge", building: "w83388539", hollow: true, open: true, ...SOURCE },
   ],
 });
