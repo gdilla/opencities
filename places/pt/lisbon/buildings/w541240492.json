@@ -6,30 +6,132 @@
     "https://dados.gov.pt/pt/datasets/ortofotos-25-cm-portugal-continental-2025/",
     "https://www.openstreetmap.org/way/541240492"
   ],
-  "notes": "A flat gray roof, as in the official aerial photo of 2025, in a row of clay ones. The outline is OpenStreetMap's and the height is from the national laser scan.",
+  "notes": "The heights and the slopes of the roof are measured in the national laser scan of 2024 (height models of 50 cm), and the colors are from the official aerial photo of 2025. The outline is OpenStreetMap's.",
   "sections": [
     {
       "outline": [
         [
+          38.7294792,
+          -9.1352672
+        ],
+        [
+          38.7295093,
+          -9.1352638
+        ],
+        [
+          38.7295134,
+          -9.1353185
+        ],
+        [
           38.7294815,
           -9.1353219
-        ],
+        ]
+      ],
+      "top": 17.0,
+      "roof": "slope",
+      "roofHeight": 3.0,
+      "slopeToward": 275,
+      "roofColor": "#8b6f66"
+    },
+    {
+      "outline": [
         [
           38.729477,
           -9.1352183
         ],
         [
-          38.7295713,
-          -9.1352068
+          38.7295057,
+          -9.1352149
+        ],
+        [
+          38.7295093,
+          -9.1352638
+        ],
+        [
+          38.7294792,
+          -9.1352672
+        ]
+      ],
+      "top": 17.0,
+      "roof": "slope",
+      "roofHeight": 0.5,
+      "slopeToward": 95,
+      "roofColor": "#aba3a0"
+    },
+    {
+      "outline": [
+        [
+          38.7295363,
+          -9.135281
+        ],
+        [
+          38.729539,
+          -9.135315
+        ],
+        [
+          38.7295134,
+          -9.1353185
+        ],
+        [
+          38.7295107,
+          -9.1352839
+        ]
+      ],
+      "top": 14.5,
+      "roof": "slope",
+      "roofHeight": 2.0,
+      "slopeToward": 185,
+      "roofColor": "#7a594e"
+    },
+    {
+      "outline": [
+        [
+          38.7295772,
+          -9.1352759
         ],
         [
           38.7295803,
           -9.1353104
+        ],
+        [
+          38.729539,
+          -9.135315
+        ],
+        [
+          38.7295363,
+          -9.135281
         ]
       ],
-      "top": 13.5,
-      "roof": "flat",
-      "roofColor": "#bcb2af"
+      "top": 14.5,
+      "roof": "slope",
+      "roofHeight": 3.0,
+      "slopeToward": 5,
+      "roofColor": "#7a594e"
+    },
+    {
+      "outline": [
+        [
+          38.7295772,
+          -9.1352759
+        ],
+        [
+          38.7295107,
+          -9.1352839
+        ],
+        [
+          38.7295057,
+          -9.1352149
+        ],
+        [
+          38.7295713,
+          -9.1352068
+        ]
+      ],
+      "top": 17.5,
+      "roof": "slope",
+      "roofHeight": 5.0,
+      "slopeToward": 6,
+      "roofColor": "#cdc7c3"
     }
   ]
 }

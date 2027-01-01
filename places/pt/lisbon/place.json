@@ -101,21 +101,21 @@
     2530,
     5775
   ],
-  "ownHouses": [{ "at": [38.729, -9.1375], "reach": 750 }],
+  "ownHouses": [{ "at": [38.7262, -9.1385], "reach": 1260 }, { "at": [38.7272, -9.1275], "reach": 800 }],
   "counts": {
     "mapped": 57395,
-    "drawn": 28372,
+    "drawn": 32030,
     "recorded": 5097,
     "floors": 4581,
     "guessed": 16322,
     "sections": 1852,
     "bridges": 1526,
-    "trees": 74344,
+    "trees": 74343,
     "mappedTrees": 14285,
     "canopy": 163677,
-    "joined": 28821,
-    "blocks": 16153,
-    "ownHouses": 2372
+    "joined": 25160,
+    "blocks": 14337,
+    "ownHouses": 6030
   },
   "relief": 172,
   "built": "2026-12-25",
