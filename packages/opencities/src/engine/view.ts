@@ -320,7 +320,7 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
   if (gone()) { disposeRenderer(); life.signal.throwIfAborted(); }
   const from = (a: [number, number]): [number, number] => { const [x, y] = flatten(place.center)(a); return [x / 2, y / 2]; }, { near, mid } = place.photoSpots ?? {};
   const taken = { ...(near && { near: from(near) }), ...(mid && { mid: from(mid) }) }, looked = [near, mid, place.view?.at, place.walk?.at].flatMap((a) => (a ? [from(a)] : [])).map(([x, y]): [number, number] => [x, -y]);
-  const extras = { latitude: place.center[0], zero: zeroOf(data.hills, place), base: files, photos: place.photos, spots: taken, ...(place.photoSpots && looked.length && { focus: looked }), style: place.style, country: place.id.split("/")[0], left: drivesLeft(place.id), ...(place.lit && { lights: place.center }), ...(place.merry && { christmas: place.center, merry: place.merry }), ...(place.clock && { hours: `${folder}/hours.json` }), blossoms: place.blossoms, day, again: () => { if (still) wake(); }, first: Boolean(plan), stream: streaming, scenery: streaming ? sceneryPlan(plan?.scenery, Boolean(place.photos)) : undefined };
+  const extras = { latitude: place.center[0], zero: zeroOf(data.hills, place), base: files, photos: place.photos, spots: taken, ...(place.photoSpots && looked.length && { focus: looked }), style: place.style, country: place.id.split("/")[0], left: drivesLeft(place.id), ...(place.lit && { lights: place.center }), ...(place.merry && { christmas: place.center, merry: place.merry }), ...(place.clock && { hours: `${folder}/hours.json` }), blossoms: place.blossoms, day, again: () => { if (still) wake(); }, first: Boolean(plan), stream: streaming, scenery: streaming ? sceneryPlan(plan?.scenery, Boolean(place.photos)) : undefined, ...(!still && { glints: "capped" as const }) };
   const city = await buildCity(data, lookOf(place), extras, breath).catch((error) => {
     disposeRenderer(); throw error;
   });
@@ -1021,6 +1021,7 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
     if (revealed && !askedForSurfaces) {
       askedForSurfaces = true;
       void city.surfaces.load(base, wake);
+      if (!still && !city.closeUp.small) city.light.uGlints.value.set(1, 1, 1);
     }
     // A picture of the city, without names over it.
     if (bare || person?.view() === "orbit") for (const t of tags) t.node.style.visibility = "hidden";

@@ -6,6 +6,7 @@ import { dome, horizon } from "./sky.ts";
 import { FOUR_LANES } from "./traffic.ts";
 import { tunneled } from "./tunnel-light.ts";
 import { BOX, MELT, WIND } from "./weather.ts";
+import { glints } from "./glint-shader.ts";
 
 /** Late afternoon light, shared by every city. */
 export const LIGHT = { sky: "#4a80b4", mid: "#9dbfd6", horizon: "#ecdcc6", storm: "#a3abb4", water: "#3d6278", sand: "#e0d3b5" };
@@ -223,6 +224,9 @@ export const buildingVertex = /* glsl */ `
 export const FACADE = { punched: 0, glass: 1, ribbon: 2, piers: 3, plant: 4, plain: 5, lit: 6, flood: 7 } as const;
 
 export const buildingFragment = /* glsl */ `
+  #ifdef GLINTS
+  ${glints}
+  #endif
   #ifdef MODEL
   #define ROOF 0.25
   #else
@@ -435,6 +439,9 @@ export const buildingFragment = /* glsl */ `
     vec3 roomGlow = vec3(0.0);
     float roomy = 0.0;
     vec3 seen = vec3(0.0);
+    #ifdef GLINTS
+    float solar = 0.0;
+    #endif
     #ifdef SURFACES
     // Kind 3 includes contributed sections in the same mesh as ordinary buildings.
     vec3 dx = dFdx(vPos), dy = dFdy(vPos);
@@ -619,6 +626,12 @@ export const buildingFragment = /* glsl */ `
       vec3 over2 = vec3(-n.z, 0.0, n.x), lean = vec3(odd - 0.5, hash(vec3(cell, seed + 1.0)) - 0.5, 0.0) * (front ? 0.014 : 0.03);
       lean.xy += (fract(at) - 0.5) * (front ? 0.01 : 0.02);
       vec3 out2 = reflect(-eye, normalize(n + (over2 * lean.x + vec3(0.0, lean.y, 0.0)) * near));
+      #ifdef GLINTS
+      if (uGlints.z > 0.0 && front && sun > 0.0) {
+        solar = pane * open * (1.0 - uStorm) * (1.0 - uNight) *
+          dot(vec2(1.13, 0.27), glintLobes(out2, uDisc, vec2(1640.0, 315.0)));
+      }
+      #endif
       // The search for buildings is the dear part, so it stops where windows get too small to show them: sooner for ordinary windows.
       float traced = 0.0;
       #ifdef MIRROR
@@ -817,6 +830,9 @@ export const buildingFragment = /* glsl */ `
     if (facade > 6.5) lit = mix(lit, paint * vec3(0.98, 1.0, 1.03) * (roof ? 0.36 : 0.58 + 0.34 * abs(n.x * 0.8 + n.z * 0.6)) * (0.86 + 0.24 * exp(-max(over, 0.0) / 16.0)), night);
     else if (facade > 5.5) lit = mix(lit, mix(paint, vec3(1.0, 0.76, 0.46), 0.42) * (0.78 + 0.37 * abs(n.x * 0.8 + n.z * 0.6)), night);
     gl_FragColor = vec4(haze(lit, vDist, vPos) + lamps * (1.0 - smoothstep(uFar * 0.5, uFar * 1.6, vDist)), uShow);
+    #ifdef GLINTS
+    gl_FragColor = glintColor(gl_FragColor, solar * uGlints.z);
+    #endif
   }
 `;
 
@@ -2129,7 +2145,11 @@ const wet = /* glsl */ `
     }
     return sum;
   }
-  vec3 mirror(vec3 c, vec3 rain, float across, float along, float half_) {
+  vec3 mirror(vec3 c, vec3 rain, float across, float along, float half_
+    #ifdef GLINTS
+    , inout float spark
+    #endif
+  ) {
     vec3 eye = normalize(cameraPosition - vPos), n = normalize(vec3(-vLie.x, 1.0, -vLie.y));
     float near = 1.0 - smoothstep(8.0, 26.0, vDist), damp = rain.x * (1.0 - rain.y);
     n.xz += rings(vPos.xz) * 0.055 * rain.y * near;
@@ -2147,11 +2167,30 @@ const wet = /* glsl */ `
     vec3 r = reflect(-eye, n);
     r.y = abs(r.y);
     vec3 seen = blurred(r);
+    #ifdef GLINTS
+    if (uGlints.y > 0.0 && uNight < 1.0 && uStorm < 1.0) {
+      spark = (1.0 - uNight) * (1.0 - uStorm) *
+        (rain.y * dot(vec2(1.38, 0.32), glintLobes(r, uDisc, vec2(1030.0, 150.0))) +
+         damp * dot(vec2(0.48, 0.12), glintLobes(r, uDisc, vec2(340.0, 80.0))));
+    }
+    #endif
     if (rain.y > 0.01) seen = mix(seen, around(vPos, r), rain.y);
     c = mix(c, seen, shine);
-    if (uNight > 0.05 && vWay.z > 0.0) c += uNight * lamplight(across, along, half_, r, rain.y) * mix(0.45 * damp + 0.2 * runs, 1.0, rain.y) * (0.12 + 0.88 * much);
+    if (uNight > 0.05 && vWay.z > 0.0) {
+      vec3 streak = uNight * lamplight(across, along, half_, r, rain.y) * mix(0.45 * damp + 0.2 * runs, 1.0, rain.y) * (0.12 + 0.88 * much);
+      c += streak;
+      #ifdef GLINTS
+      spark += streak.r * (1.6 + 0.8 * rain.y);
+      #endif
+    }
     #ifndef SMALL
-    if (uNight > 0.05 && uNightCount > 0) c += reflectedLights(vPos, r, rain.y, uNight * mix(0.7 * damp + 0.2 * runs, 1.0, rain.y) * (0.3 + 0.7 * much));
+    if (uNight > 0.05 && uNightCount > 0) {
+      vec3 reflected = reflectedLights(vPos, r, rain.y, uNight * mix(0.7 * damp + 0.2 * runs, 1.0, rain.y) * (0.3 + 0.7 * much));
+      c += reflected;
+      #ifdef GLINTS
+      spark += reflected.g * (0.75 + 1.25 * rain.y);
+      #endif
+    }
     #endif
     return c;
   }
@@ -2168,6 +2207,9 @@ export const streetVertex = /* glsl */ `
   }
 `;
 export const streetFragment = /* glsl */ `
+  #ifdef GLINTS
+  ${glints}
+  #endif
   ${pitMask}
   ${fog}
   ${photo}
@@ -2362,8 +2404,20 @@ export const streetFragment = /* glsl */ `
     // Lamps and lit windows pool on the street after dark, over a faint even glow.
     vec3 pool = spilled(vPos.xz);
     c = c * uGround + c * (lampGlow(vec3(0.24, 0.16, 0.085), vec3(0.62, 0.42, 0.22) * (0.6 + 0.4 * cos(along * 0.2417))) + pool);
+    float fade = smoothstep(210.0, 270.0, vDist);
+    #ifdef GLINTS
+    float spark = 0.0;
+    if (rain > 0.01) c = mirror(c, water, across, along, half_, spark);
+    #ifdef GLINT_PLATE
+    // Only the demo uses alpha to expose a backing layer, so it dithers the far edge.
+    if (fade > 0.0 && hash(gl_FragCoord.xy) < fade) discard;
+    fade = 0.0;
+    #endif
+    gl_FragColor = glintColor(vec4(haze(c, vDist, vPos), 1.0 - fade), spark * uGlints.y);
+    #else
     if (rain > 0.01) c = mirror(c, water, across, along, half_);
-    gl_FragColor = vec4(haze(c, vDist, vPos), 1.0 - smoothstep(210.0, 270.0, vDist));
+    gl_FragColor = vec4(haze(c, vDist, vPos), 1.0 - fade);
+    #endif
   }
 `;
 

@@ -275,7 +275,7 @@ function lights(count: number, scale: THREE.IUniform<number>, level: THREE.IUnif
 }
 
 /** The ground, the sky, the streets and the traffic. Buildings, landmarks and raised roads come after, a square at a time. `rest` lets the page answer between the longer steps. */
-export async function buildCity(data: SceneData, look: Look, extras: Extras & { /** Where the place is, and how high above the sea its zero is. They decide where rain turns to snow. */ latitude: number; zero: number; stream?: boolean; country?: string; style?: string; /** Asks for a new picture, for a map that stands still. */ again?: () => void }, rest: () => Promise<void>) {
+export async function buildCity(data: SceneData, look: Look, extras: Extras & { /** Where the place is, and how high above the sea its zero is. They decide where rain turns to snow. */ latitude: number; zero: number; stream?: boolean; country?: string; style?: string; glints?: "capped" | "plate"; /** Asks for a new picture, for a map that stands still. */ again?: () => void }, rest: () => Promise<void>) {
   const scene = new THREE.Scene();
   const time = { value: 0 }, scale = { value: 1 }, ballpark = { value: 0.04 };
   const light = buildLight();
@@ -349,7 +349,8 @@ export async function buildCity(data: SceneData, look: Look, extras: Extras & { 
   let closed = false, rails: Awaited<ReturnType<typeof buildRails>> | null = null, piers: Awaited<ReturnType<typeof buildPiers>> | null = null, boats: ReturnType<typeof buildBoats> | null = null, ports: ReturnType<typeof buildPorts> | null = null, footpaths: Awaited<ReturnType<typeof buildFootpaths>> | null = null, pools: Pools | null = null, solar: ReturnType<typeof buildSolar> | null = null;
   const ground = groundOf(data.hills), decks = data.decks ?? [];
   const detail = buildDetail({ ...extras, town: look.photo, open: look.open, conifers: look.conifers, scrub: look.scrub || look.stone === "tuff", cushions: look.scrub }, scene, () => Array.from(standing).filter((s) => !held.has(s)).map((s) => s.solid.geometry), sun, ground, Boolean(data.hills), shadowOf);
-  const extra = { defines: detail.defines, uniforms: detail.uniforms }, dark = darkens(light.uniforms);
+  const glints: Record<string, number> = extras.glints === "plate" ? { GLINTS: 1, GLINT_PLATE: 1 } : extras.glints && !detail.small ? { GLINTS: 1 } : {};
+  const extra = { defines: { ...detail.defines, ...glints }, uniforms: detail.uniforms }, dark = darkens(light.uniforms);
 
   // Flat layers are painted in order without depth, so they never flicker against each other.
   const flat = (geometry: THREE.BufferGeometry, color: string, order: number, water = 0, lamp = 0, edge?: string) => {
@@ -764,7 +765,7 @@ export async function buildCity(data: SceneData, look: Look, extras: Extras & { 
     const { vehiclesOf } = await import("./explore/vehicles.ts");
     if (turn !== visit) return;
     if (!garage) scene.add(garage = new Stage((what) => getReady(what)));
-    const made = await vehiclesOf(garage, traffic, solid, light.uniforms, uFar, storm, detail.small, url, (x, y, z) => light.tunnels.at(x, y, z).day);
+    const made = await vehiclesOf(garage, traffic, solid, light.uniforms, uFar, storm, detail.small, url, (x, y, z) => light.tunnels.at(x, y, z).day, glints);
     if (turn !== visit) made.dispose(); else fleet = made;
   };
   const drive = (dt: number) => {
