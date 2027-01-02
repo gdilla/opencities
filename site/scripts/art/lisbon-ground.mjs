@@ -14,9 +14,14 @@ let sum = 0, moved = 0, lifted = 0;
 const up = steps.map((s) => (sum += s) / 10);
 for (const [row, first, ...heights] of ground) heights.forEach((z, i) => { const k = row * across + first + i; if (Math.abs(up[k] - z) > 0.01) { up[k] = z; moved++; } });
 scene.hills.steps = stepsOf(up, 0);
-// Every number is the change from the one before it, as engine/fine.ts reads them.
-const changes = (list) => list.map((v, i) => v - (i ? list[i - 1] : 0));
-scene.hills.fine = { across: fine.across, squares: changes(fine.squares.map(([square]) => square)), steps: changes(fine.squares.flatMap(([, ...heights]) => heights.map((z) => Math.round(z * 10)))) };
+// Every number is the change from the one before it, as engine/fine.ts reads them. Finer squares of another script, such as the castle's, stay.
+const changes = (list) => list.map((v, i) => v - (i ? list[i - 1] : 0)), sums = (list) => { let n = 0; return list.map((v) => (n += v)); };
+const size = fine.across ** 2, other = scene.hills.fine ?? { across: fine.across, squares: [], steps: [] };
+if (other.across !== fine.across) throw new Error("Lisbon's finer ground is cut another way now, so lisbon-ground.json must be made again.");
+const heights = sums(other.steps), finer = new Map(sums(other.squares).map((square, i) => [square, heights.slice(i * size, (i + 1) * size)]));
+for (const [square, ...own] of fine.squares) finer.set(square, own.map((z) => Math.round(z * 10)));
+const squares = [...finer.keys()].sort((a, b) => a - b);
+scene.hills.fine = { across: fine.across, squares: changes(squares), steps: changes(squares.flatMap((square) => finer.get(square))) };
 /** Gives one spot of a raised road its height. The map counts in half meters. */
 const lift = (list, k) => { const z = raised[`${list[k]},${list[k + 1]}`]; if (z !== undefined && list[k + 2] !== Math.round(z * 20) / 10) { list[k + 2] = Math.round(z * 20) / 10; lifted++; } };
 for (const deck of scene.decks) for (let k = 1; k < deck.length; k += 3) lift(deck, k);
