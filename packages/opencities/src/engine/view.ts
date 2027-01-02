@@ -1020,7 +1020,8 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
     close?.step(renderer, camera, person?.at, still ? 0 : dt);
     // Both eyes share one picture, which the cut between two maps can't follow yet, so a headset shows this map alone.
     // Sun on glass and cars by day, and lamps in wet streets and headlights while someone roams.
-    glints(!headset && (city.sun().much > 0.01 || Boolean(person)));
+    // A neighbor has no glints and clears the stencil that keeps them open, so they stay capped at white beside one.
+    glints(!headset && !next?.drawsBeside() && (city.sun().much > 0.01 || Boolean(person)));
     if (headset) { for (const t of tags) t.node.style.visibility = "hidden"; city.clip(camera.position, city.far.value); city.before(renderer); return renderer.render(city.scene, headset.eyes); }
     city.before(renderer);
     if (next) {
