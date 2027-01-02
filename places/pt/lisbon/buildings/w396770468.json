@@ -74,7 +74,7 @@
       ],
       "top": 18.0,
       "roof": "flat",
-      "roofColor": "#c3886e"
+      "roofColor": "#cb8f75"
     },
     {
       "outline": [
@@ -133,7 +133,7 @@
       ],
       "top": 18.0,
       "roof": "flat",
-      "roofColor": "#c3886e"
+      "roofColor": "#cb8f75"
     },
     {
       "outline": [
@@ -156,7 +156,7 @@
       ],
       "top": 18.0,
       "roof": "flat",
-      "roofColor": "#c3886e"
+      "roofColor": "#cb8f75"
     },
     {
       "outline": [
@@ -187,7 +187,7 @@
       ],
       "top": 18.0,
       "roof": "flat",
-      "roofColor": "#6f6865"
+      "roofColor": "#706966"
     },
     {
       "outline": [
@@ -210,7 +210,7 @@
       ],
       "top": 21.0,
       "roof": "flat",
-      "roofColor": "#6f6865"
+      "roofColor": "#706966"
     }
   ]
 }

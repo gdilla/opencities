@@ -29,7 +29,7 @@
       ],
       "top": 7.0,
       "roof": "flat",
-      "roofColor": "#86827f",
+      "roofColor": "#87827f",
       "windows": "none"
     },
     {
@@ -53,7 +53,7 @@
       ],
       "top": 6.5,
       "roof": "flat",
-      "roofColor": "#7a7571",
+      "roofColor": "#7c7571",
       "windows": "none"
     },
     {
@@ -73,7 +73,7 @@
       ],
       "top": 4.0,
       "roof": "flat",
-      "roofColor": "#655b57",
+      "roofColor": "#655c58",
       "windows": "none"
     },
     {
@@ -97,7 +97,7 @@
       ],
       "top": 4.0,
       "roof": "flat",
-      "roofColor": "#655b57",
+      "roofColor": "#655c58",
       "windows": "none"
     }
   ]
