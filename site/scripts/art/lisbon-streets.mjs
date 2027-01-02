@@ -1,6 +1,6 @@
-// The two carriageways of Avenida Almirante Reis in Lisbon where the national aerial photo of 2025 shows them, with the trees between them. On the map their lines run along the edges of the median, and each was drawn 13 m wide, so asphalt covered the median.
+// The two carriageways of Avenida Almirante Reis in Lisbon where the national aerial photo of 2025 shows them, with the trees between them. On the map their lines run along the edges of the median, and each was drawn 13 m wide, so asphalt covered the median. Lanes that are narrower between their houses than the 5 or 6 m that the map gives such a street are as wide as fits.
 //   node site/scripts/art/lisbon-streets.mjs
-// Run it again after `npm run roads` for Lisbon, before lisbon-ground.mjs. It moves points of `roads` in scene.json and makes some roads narrower. road-facts.json stays about the same streets, so only its fingerprint changes. A second run changes nothing.
+// Run it again after `npm run roads` for Lisbon, before lisbon-trees.mjs and lisbon-ground.mjs. It moves points of `roads` in scene.json and makes some roads narrower. road-facts.json stays about the same streets, so only its fingerprint changes. A second run changes nothing.
 // Where the positions come from is in places/pt/lisbon/SOURCES.md.
 import { readFileSync, writeFileSync } from "node:fs";
 import { fingerprint } from "../../../packages/opencities/src/engine/road-facts.ts";

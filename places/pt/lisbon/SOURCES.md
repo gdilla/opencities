@@ -53,3 +53,7 @@ Which roof is pitched clay tile and which is flat and gray comes from the nation
 ## Avenida Almirante Reis
 
 `site/scripts/art/lisbon-streets.mjs` moves the two carriageways apart, by 2.5 m to the west and 2 m to the east between Martim Moniz and Praça do Chile, and draws them 9 m wide instead of 13 m. The shifts were measured on the [aerial photo of 2025](https://dados.gov.pt/pt/datasets/ortofotos-25-cm-portugal-continental-2025/) by the Direção-Geral do Território (CC BY 4.0) in six places, to the nearest half meter, and are the same all along that stretch. Avenida Manuel da Maia is 9 m wide for the same reason.
+
+## Lanes of Arroios and Penha de França
+
+The same script draws 105 lanes 3 to 5.5 m wide instead of 5 or 6 m, because the map gives every small street the same width and these ran into the houses. The widths are the space between the house outlines on the map, which agree with the aerial photo, so they are estimates to the nearest half meter.
