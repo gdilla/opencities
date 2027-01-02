@@ -40,7 +40,7 @@ Which roof is pitched clay tile and which is flat and gray comes from the nation
 
 `site/scripts/art/lisbon-jeronimos-church.mjs` draws the church, the bell tower and the cloister, and `lisbon-jeronimos-west.mjs` the long wing with the museums. `lisbon-jeronimos-ground.mjs` gives them their level ground.
 
-- [Laser scan of Portugal, 2024](https://dados.gov.pt/pt/datasets/dados-lidar-de-portugal-continental/) by the Direção-Geral do Território ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)): walls, roofs, towers, pinnacles and the ground, from the heights every 0.5 m
+- [Laser scan of Portugal, 2024](https://dados.gov.pt/pt/datasets/dados-lidar-de-portugal-continental/) by the Direção-Geral do Território ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)): walls, roofs, towers and pinnacles from its heights every 0.5 m, and the bare ground through [Mapterhorn](https://mapterhorn.com)
 - [Ortofotos 25 cm, Portugal Continental, 2025](https://dados.gov.pt/pt/datasets/ortofotos-25-cm-portugal-continental-2025/) by the Direção-Geral do Território (CC BY 4.0): the roofs, the lawns and the court of the cloister
 
 Windows, doors, statues, tracery and colors are read from these photos on Wikimedia Commons. Nothing is copied from them.

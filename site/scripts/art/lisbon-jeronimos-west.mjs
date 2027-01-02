@@ -2,7 +2,7 @@
 // Run with: node site/scripts/art/lisbon-jeronimos-west.mjs places/pt/lisbon
 // Walls, roofs and every pinnacle stand where Portugal's laser scan of 2024 and aerial photos measured them. The fronts are read from open photos, listed in the place's SOURCES.md. lisbon-jeronimos-kit.mjs explains the plan.
 import { North, South, put } from "./lincoln-kit.mjs";
-import { CARVED, DARK, DEEP, DOOR, GLASS, GRASS, IRON, PALE, PLAIN, RED, STONE, TILE, TRIM, WHITE, WORN, manueline, spot } from "./lisbon-jeronimos-kit.mjs";
+import { CARVED, DARK, GLASS, GRASS, IRON, PALE, RED, STONE, TILE, TRIM, WHITE, WORN, manueline, spot } from "./lisbon-jeronimos-kit.mjs";
 
 const { PI, cos, sin, abs, max, min, round } = Math, k = manueline(), { s } = k, FOOT = -2, C = [-30, -25], FRONT = -34;
 

@@ -1,12 +1,13 @@
-// The ground around Lisbon's Jerónimos Monastery as the national laser scan measured it. The world's heights drew a slope there, up to 10 m too high, under a front that really stands level.
+// The ground around Lisbon's Jerónimos Monastery as the national laser scan measured it. The world's heights drew a slope there, up to about 11 m too high, under a front that really stands level.
 // Run with: node site/scripts/art/lisbon-jeronimos-ground.mjs, and then the two scripts of the monastery. It only changes `hills` in scene.json, and running it again changes nothing.
 // Heights are Direção-Geral do Território's bare ground (LiDAR 2024), read through Mapterhorn by builder/portugal.mjs. Up to FULL meters from the monastery they are the survey's, and over the next BLEND meters they fade into the map's usual ones, before the railway by the river.
 import { readFileSync, writeFileSync } from "node:fs";
+import { METERS } from "../../../packages/opencities/src/builder/geo.mjs";
 import { portugalGround } from "../../../packages/opencities/src/builder/portugal.mjs";
 import { START, TURN, spot } from "./lisbon-jeronimos-kit.mjs";
 
 const { max, min, round, floor, hypot, abs, cos, sin, PI } = Math, folder = new URL("../../../places/pt/lisbon/", import.meta.url).pathname, file = `${folder}scene.json`, scene = JSON.parse(readFileSync(file, "utf8"));
-const CENTER = JSON.parse(readFileSync(`${folder}place.json`, "utf8")).center, KY = 111320, KX = KY * cos((CENTER[0] * PI) / 180), { half, across, low } = scene.hills, cell = (2 * half) / (across - 1), turn = (TURN * PI) / 180;
+const CENTER = JSON.parse(readFileSync(`${folder}place.json`, "utf8")).center, KY = METERS, KX = KY * cos((CENTER[0] * PI) / 180), { half, across, low } = scene.hills, cell = (2 * half) / (across - 1), turn = (TURN * PI) / 180;
 const FULL = 60, BLEND = 130, BOX = [-135, 168, -60, 80];
 /** Under the church and around the cloister the ground is kept below the floors that the models draw: [along from, to, in from, to, height over the lawn in front]. The map's squares are 32 m wide, so the higher street behind would stick out of the court otherwise. */
 const UNDER = [[58, 68, -34, -17, 0], [68, 140, -22, 40, -1.2], [118, 130, 40, 60, 1.6]], LAWN = 4.5;

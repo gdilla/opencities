@@ -1,11 +1,10 @@
 // The church of Lisbon's Jerónimos Monastery, with its bell tower, the south portal and the cloister behind it.
 // Run with: node site/scripts/art/lisbon-jeronimos-church.mjs places/pt/lisbon
 // Walls, roofs and towers stand where Portugal's laser scan of 2024 and aerial photos measured them. Windows, statues and carving are read from open photos, listed in the place's SOURCES.md. lisbon-jeronimos-kit.mjs explains the plan.
-import { East, North, South, West, box, grow, put, sides } from "./lincoln-kit.mjs";
+import { East, North, South, West, grow, put } from "./lincoln-kit.mjs";
 import { CARVED, DARK, DEEP, DOOR, GLASS, GRASS, IRON, OLD, PALE, PATH, PLAIN, STONE, TILE, TRIM, WORN, manueline, spot } from "./lisbon-jeronimos-kit.mjs";
 
-const { PI, cos, sin, hypot, abs, atan2 } = Math, k = manueline(), { s } = k, FOOT = -2, C = [100, -53];
-const each = (list, f) => list.flatMap(f);
+const { PI, cos, sin, abs, atan2 } = Math, k = manueline(), { s } = k, FOOT = -2, C = [100, -53];
 /** Ledges along a wall, left out where a window's frame crosses them. */
 const around = (f, u0, u1, y0, y1, holes, draw) => { let u = u0; for (const h of [...holes].sort((a, b) => a.u0 - b.u0)) if (h.y0 < y1 && h.y1 > y0) { if (h.u0 - 0.3 > u) draw(u, h.u0 - 0.3); u = h.u1 + 0.3; } if (u1 > u) draw(u, u1); };
 /** The top of the church's walls: a broad carved band between two ropes, and the row of lilies. */
@@ -16,8 +15,8 @@ const crown = (f, u0, u1, skip = []) => {
 };
 /** The two rows of small windows on the west end of the church. */
 const pair = (f, u) => [
-  k.opening(f, { u, w: 2.7, y0: 3.3, y1: 9.1 }, { w: 1.45, y0: 3.7, y1: 8 }, { shafts: 0, tip: 1.7 }),
-  k.opening(f, { u, w: 2.7, y0: 11.1, y1: 16.9 }, { w: 1.45, y0: 11.4, y1: 16.1 }, { shafts: 0, tip: 2, fill: (g, o, e) => k.glazing(g, o, e, { glass: GLASS, bar: TRIM, lights: 2, cross: 1.1, thick: 0.12 }) }),
+  k.opening(f, { u, w: 2.7, y0: 3.3, y1: 9.1 }, { w: 1.45, y0: 3.7, y1: 8 }, { tip: 1.7 }),
+  k.opening(f, { u, w: 2.7, y0: 11.1, y1: 16.9 }, { w: 1.45, y0: 11.4, y1: 16.1 }, { tip: 2, fill: (g, o, e) => k.glazing(g, o, e, { glass: GLASS, bar: TRIM, lights: 2, cross: 1.1, thick: 0.12 }) }),
 ];
 const bands = (f, u0, u1, holes) => {
   around(f, u0, u1, 7.6, 9.6, holes, (a, b) => k.frieze(f, a, b, 7.7, 8.8)); around(f, u0, u1, 14.4, 14.7, holes, (a, b) => k.string(f, a, b, 14.55, 0.24, 0.3)); k.mould(STONE, f, u0, u1, [[0.28, FOOT], [0.28, 0.9], [0.12, 1.2], [0, 1.25]]);
@@ -30,7 +29,7 @@ const bands = (f, u0, u1, holes) => {
   crown(w, 0, 16); k.wall(STONE, North(-14.5), -81, -70.4, 14, 21.2, 0, []); crown(North(-14.5), -81, -70.4); k.flat(PALE, 70.4, 81, -43.1, -31.5, 21.7); k.wall(STONE, k.line([81, -43.1], [81, -41]), 0, 2.1, FOOT, 22.7, 0, []);
   for (const u of [70.9, 80.4]) k.pier(STONE, f, u, 1.3, FOOT, 18.6, 0.55, { slope: 0.8 }); k.pier(STONE, w, 28, 1.3, FOOT, 18.6, 0.55, { slope: 0.8 }); k.pier(STONE, w, 17, 1.3, FOOT, 18.6, 0.55, { slope: 0.8 }); k.pier(STONE, w, 0.6, 1.3, 8, 18.6, 0.5, { slope: 0.8 });
   // Pinnacles on its corners, with small flying arches to the tower
-  for (const [x, y] of [[71, -42.5], [80.4, -42.5], [71, -32.6]]) { k.pinnacle(TRIM, [x, y], 0.3, 22.9, 4.9); const t = [76 + (x - 76) * 0.72, -37.6 + (y + 37.6) * 0.72]; for (const [a, b] of [[[x, y], t]]) { const q = 5; for (let i = 0; i < q; i++) { const at = (t) => [a[0] + (b[0] - a[0]) * t, 25 + 1.3 * sin((t * PI) / 2), -(a[1] + (b[1] - a[1]) * t)]; k.bar(TRIM, at(i / q), at((i + 1) / q), 0.3, 0.34); } } }
+  for (const [x, y] of [[71, -42.5], [80.4, -42.5], [71, -32.6]]) { k.pinnacle(TRIM, [x, y], 0.3, 22.9, 4.9); const t = [76 + (x - 76) * 0.72, -37.6 + (y + 37.6) * 0.72]; const q = 5; for (let i = 0; i < q; i++) { const at = (e) => [x + (t[0] - x) * e, 25 + 1.3 * sin((e * PI) / 2), -(y + (t[1] - y) * e)]; k.bar(TRIM, at(i / q), at((i + 1) / q), 0.3, 0.34); } }
   for (const [x, y] of [[75.8, -42.7], [70.8, -37.6]]) k.finial(TRIM, [x, y], 22.9, 1.7, 0.3); for (const u of [5.3, 10.6, 15.6]) k.twist(TRIM, k.near(w, u, -0.1), 22.4, 3.3, 0.24); k.twist(TRIM, [71, -15], 22.4, 3.6, 0.28); k.twist(TRIM, [80.6, -15], 22.4, 3.3, 0.26); }
 
 // The bell tower: eight sides, four bells' openings, and a ribbed dome that replaced the old spire
@@ -111,13 +110,13 @@ const S = South(-41), tall = (u) => k.opening(S, { u, w: 4.3, y0: 5.3, y1: 17.4 
   const COAT = "stone #d6c8a8", LACE = "stone #dccfae";
   /** Slim columns and small arches in a big one. */
   const lace = (f, u, w, y0, spring, rise, n, d) => {
-    const step = w / n, bow = spring + 0; for (let i = 1; i < n; i++) k.turned(LACE, ...k.near(f, u - w / 2 + step * i, d), [[0.24, y0], [0.24, y0 + 0.25], [0.13, y0 + 0.4], [0.16, (y0 + bow) / 2], [0.13, bow - 0.45], [0.26, bow - 0.15], [0.26, bow]], 7);
+    const step = w / n, bow = spring; for (let i = 1; i < n; i++) k.turned(LACE, ...k.near(f, u - w / 2 + step * i, d), [[0.24, y0], [0.24, y0 + 0.25], [0.13, y0 + 0.4], [0.16, (y0 + bow) / 2], [0.13, bow - 0.45], [0.26, bow - 0.15], [0.26, bow]], 7);
     const small = (c, r, y, h, wide, e) => k.arch(LACE, f, c, r - wide, y, wide, d + e, d - 0.12, h, 6);
     for (let i = 0; i < n; i++) small(u - w / 2 + step * (i + 0.5), step / 2 + 0.08, bow, step * 0.5, 0.17, 0.1);
-    if (n > 2) for (const e of [-1, 1]) { small(u + e * w / 4, w / 4 + 0.08, bow, min2(rise * 0.72, w / 4 + 0.35), 0.2, 0.14); k.hoop(LACE, f, [u + e * w / 4, bow + step * 0.5 + 0.38], [[0.36, d + 0.1], [0.2, d + 0.1]], 10); }
+    if (n > 2) for (const e of [-1, 1]) { small(u + e * w / 4, w / 4 + 0.08, bow, Math.min(rise * 0.72, w / 4 + 0.35), 0.2, 0.14); k.hoop(LACE, f, [u + e * w / 4, bow + step * 0.5 + 0.38], [[0.36, d + 0.1], [0.2, d + 0.1]], 10); }
     const top = n > 2 ? bow + rise * 0.74 : bow + step * 0.5 + 0.42, r = n > 2 ? 0.52 : 0.44; k.hoop(LACE, f, [u, top], [[r, d + 0.14], [r * 0.66, d + 0.14]], 14); k.block(LACE, f, u - r * 0.7, u + r * 0.7, top - 0.06, top + 0.06, d, d + 0.12); k.block(LACE, f, u - 0.06, u + 0.06, top - r * 0.7, top + r * 0.7, d, d + 0.12);
     if (n === 2) for (const e of [-1, 1]) for (const t of [0.3, 0.7]) k.stud(LACE, f, u + e * step * (1 - t * 0.9) , bow + step * 0.5 * (0.5 + t * 0.4) - 0.2, d + 0.1, 0.17, 0.1);
-  }, min2 = Math.min;
+  };
   ring.forEach((a, i) => { const b = ring[(i + 1) % 8], f = k.line(a, b), g = k.line(low[i], low[(i + 1) % 8]), corner = i % 2 === 0, n = corner ? 1 : 4, L = f.long, G = g.long, pad = corner ? 0.3 : 0.15, step = (L - pad * 2) / n, go = (G - pad * 2) / n;
     // Below: the piers stand out into the court, and a walk runs over them behind a carved balustrade
     const lows = [], highs = []; for (let q = 0; q < n; q++) { const u = pad + go * (q + 0.5), w = Math.min(5.5, go - 1.3), v = pad + step * (q + 0.5), W = Math.min(5.3, step - 1.5);

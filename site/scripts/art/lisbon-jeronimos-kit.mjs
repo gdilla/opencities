@@ -9,8 +9,8 @@ const A = (TURN * Math.PI) / 180, KX = 86943, KY = 111010, { PI, cos, sin, hypot
 /** The latitude and longitude of a spot on the plan. */
 export const spot = ([x, y]) => [START[0] + (x * sin(A) + y * cos(A)) / KY, START[1] + (x * cos(A) - y * sin(A)) / KX];
 /** Lioz, the limestone of Lisbon: cream in the sun, gray where the rain runs down. The colors are read from open photos and evened out. */
-export const STONE = "flood #dfd2b4", WORN = "stone #c8bda7", PLAIN = "flood #dacdb0", TRIM = "flood #e8dcc2", CARVED = "flood #d6c8a7", DEEP = "stone #8d7f67", SHADE = "paint #4b443a", DARK = "paint #2d2a27";
-export const TILE = "roof #a9694b", OLD = "roof #94634e", PALE = "stone #b9b1a2", GLASS = "glass #353d43", IRON = "metal #2f3132", DOOR = "paint #5b3526", RED = "paint #7c2f2a", WHITE = "paint #e5e2da", GRASS = "lawn #6b8446", PATH = "stone #b3a48c", LION = "stone #cfc6b4";
+export const STONE = "flood #dfd2b4", WORN = "stone #c8bda7", PLAIN = "flood #dacdb0", TRIM = "flood #e8dcc2", CARVED = "flood #d6c8a7", DEEP = "stone #8d7f67", DARK = "paint #2d2a27";
+export const TILE = "roof #a9694b", OLD = "roof #94634e", PALE = "stone #b9b1a2", GLASS = "glass #353d43", IRON = "metal #2f3132", DOOR = "paint #5b3526", RED = "paint #7c2f2a", WHITE = "paint #e5e2da", GRASS = "lawn #6b8446", PATH = "stone #b3a48c";
 
 export function manueline() {
   const k = lincoln.stonework(), { s } = k, save = k.save;
@@ -40,11 +40,11 @@ export function manueline() {
       for (let i = 0; i < n; i++) k.slab(m, f, shape.map(([a, b]) => [u0 + step * (i + 0.5 + a), y + b * high]), d - thick / 2, d + thick / 2);
     },
     /** A carved frieze between two ropes, with a fringe of small lilies above it. */
-    frieze(f, u0, u1, y0, y1, { fringe = 0.9, out = 0.14, m = CARVED } = {}) {
-      k.block(m, f, u0, u1, y0, y1, 0, out); j.rope(f, u0, u1, y0, 0.18); j.rope(f, u0, u1, y1, 0.14);
+    frieze(f, u0, u1, y0, y1) {
+      const fringe = 0.9, out = 0.14; k.block(CARVED, f, u0, u1, y0, y1, 0, out); j.rope(f, u0, u1, y0, 0.18); j.rope(f, u0, u1, y1, 0.14);
       const n = max(1, round((u1 - u0) / 0.95)), step = (u1 - u0) / n, mid = (y0 + y1) / 2, r = (y1 - y0) * 0.3;
       for (let i = 0; i < n; i++) { const u = u0 + step * (i + 0.5); j.stud(TRIM, f, u, mid, out, r, 0.1);
-        if (fringe) { const e = out * 0.6, p = [[-0.34, 0], [0.34, 0], [0.12, 0.34], [0.26, 0.55], [0, 1], [-0.26, 0.55], [-0.12, 0.34]].map(([a, b]) => f.at(u + a * step, y1 + 0.1 + b * fringe, e)); for (let q = 1; q + 1 < p.length; q++) s.tri(TRIM, p[0], p[q], p[q + 1]); } }
+        const e = out * 0.6, p = [[-0.34, 0], [0.34, 0], [0.12, 0.34], [0.26, 0.55], [0, 1], [-0.26, 0.55], [-0.12, 0.34]].map(([a, b]) => f.at(u + a * step, y1 + 0.1 + b * fringe, e)); for (let q = 1; q + 1 < p.length; q++) s.tri(TRIM, p[0], p[q], p[q + 1]); }
     },
     /** Iron bars over dark glass. */
     bars(f, { u, w, y0, y1, rise }, d, { across = 0.45, up = 0.62, m = IRON, thick = 0.05, glass = GLASS } = {}) {
@@ -69,10 +69,10 @@ export function manueline() {
       for (const e of [-1, 1]) for (let i = 0; i < leaves; i++) { const a = PI / 2 - e * (0.45 + i * 0.42), q = w / 2 + wide + 0.1; j.stud(m, f, u + cos(a) * q, y1 - rise + sin(a) * (rise + wide + 0.1), 0.1, 0.19, 0.24); }
     },
     /** A window of the church: a carved splay, iron bars and the arch over them. `frame` is the outer edge and `pane` the glass. */
-    opening(f, frame, pane, { deep = 0.9, steps = 3, studs = 0.45, fill, hood = true, shafts = 0, tip = 1.9 } = {}) {
+    opening(f, frame, pane, { deep = 0.9, steps = 3, studs = 0.45, fill, hood = true, tip = 1.9 } = {}) {
       const o = { rise: frame.w / 2, ...frame }, i = { u: o.u, rise: pane.w / 2, ...pane };
       return { u0: o.u - o.w / 2, u1: o.u + o.w / 2, y0: o.y0, y1: o.y1, deep: 0.0005, arch: true, rise: o.rise, fill: (_, e) => { j.splay(f, o, i, deep, { steps, studs, d: e }); (fill ?? j.bars)(f, i, e - deep); },
-        trim: () => { if (hood) j.ogee(f, o, { tip }); if (shafts) for (const q of [-1, 1]) j.shaft(TRIM, f, o.u + q * (o.w / 2 + 0.32), shafts, o.y1 + 0.2); k.block(TRIM, f, o.u - o.w / 2 - 0.25, o.u + o.w / 2 + 0.25, o.y0 - 0.22, o.y0, 0, 0.26); } };
+        trim: () => { if (hood) j.ogee(f, o, { tip }); k.block(TRIM, f, o.u - o.w / 2 - 0.25, o.u + o.w / 2 + 0.25, o.y0 - 0.22, o.y0, 0, 0.26); } };
     },
     /** A buttress with its edges cut off, like half an eight-sided pillar. */
     pier(m, f, u, w, y0, y1, out, { cap = true, slope = 0 } = {}) {
@@ -96,8 +96,9 @@ export function manueline() {
       if (axis === "x") { s.quad(m, c[0], c[1], q, p); s.quad(m, c[2], c[3], p, q); s.tri(m, c[1], c[2], q); s.tri(m, c[3], c[0], p); } else { s.quad(m, c[1], c[2], q, p); s.quad(m, c[3], c[0], p, q); s.tri(m, c[0], c[1], p); s.tri(m, c[2], c[3], q); }
       k.bar(m, p, q, 0.34, 0.2);
     },
-    /** One of the slim eight-sided towers at the ends of the long wing. Its foot is part of the wall below `from`. */
-    turret(c, { from = -2, r = 2.2 } = {}) {
+    /** One of the slim eight-sided towers at the ends of the long wing. */
+    turret(c) {
+      const from = -2, r = 2.2;
       const ring = k.ngon8(c, r), corner = (q) => k.ngon8(c, q);
       const plan = ring, faces = plan.map((a, i) => j.line(a, plan[(i + 1) % 8]));
       for (const f of faces) {
