@@ -176,7 +176,9 @@ export function pergola(d) {
 }
 
 const notes = "Drawn in code by site/scripts/art/lisbon-fonte.mjs. The plan and the heights are measured on the 2024 laser scan of Direção-Geral do Território. The faces of the walls, the spouts and the statues follow openly licensed photos. The scenes on the two tall reliefs are made up in their style, and the small details of the statues are simplified.";
-const source = "https://dados.gov.pt/pt/datasets/dados-lidar-de-portugal-continental/", shared = { at: spot([-BACK, 0]).map((n) => Math.round(n * 1e6) / 1e6), by: "ee02217", source, license: "CC-BY-4.0", credit: "Direção-Geral do Território, LiDAR 2024", notes };
+/** From far away the joints and stains merge into whole walls, which then look brown. There they get the color of the stone. */
+const far = (c) => ({ 0x8f7154: 0xbdb8aa, 0x877f70: 0xbdb8aa, 0xb59c80: 0xc4bba9 })[c] ?? c;
+const source = "https://dados.gov.pt/pt/datasets/dados-lidar-de-portugal-continental/", shared = { far, at: spot([-BACK, 0]).map((n) => Math.round(n * 1e6) / 1e6), by: "ee02217", source, license: "CC-BY-4.0", credit: "Direção-Geral do Território, LiDAR 2024", notes };
 /** Walls and railings on OpenStreetMap that the model draws itself, so `npm run fences` leaves them out. */
 const FENCES = ["w245368095", "w245368096", "w625643323", "w1049156474", "w1050658260", "w1240194501", "w1240194502", "w1240194503", "w1240194504", "w1240194505"];
 if (process.argv[1]?.endsWith("lisbon-fonte.mjs")) {

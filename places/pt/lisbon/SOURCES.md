@@ -93,3 +93,12 @@ The same script draws 105 lanes 3 to 5.5 m wide instead of 5 or 6 m, because the
   - [Empty Alameda Dom Afonso Henriques during the COVID-19 lockdown, Lisbon, Portugal julesvernex2](https://commons.wikimedia.org/wiki/File:Empty_Alameda_Dom_Afonso_Henriques_during_the_COVID-19_lockdown,_Lisbon,_Portugal_julesvernex2.jpg) by Jules Verne Times Two, 2020 ([CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)): the terrace, pergola and bench
   - [Fonte Monumental Alameda D Afonso Henriques Esculturas Diogo Macedo IMG 4500](https://commons.wikimedia.org/wiki/File:Fonte_Monumental_Alameda_D_Afonso_Henriques_Esculturas_Diogo_Macedo_IMG_4500.jpg) by Manuelvbotelho, 2013 ([CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/)): the rider from behind and the wings
   - [Fonte Monumental Alameda D Afonso Henriques IMG 4492](https://commons.wikimedia.org/wiki/File:Fonte_Monumental_Alameda_D_Afonso_Henriques_IMG_4492.jpg) by Manuelvbotelho, 2013 ([CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/)): the cascades and the rim of the pool
+
+### The Alameda around it
+
+`site/scripts/art/lisbon-alameda.mjs` draws the lawns, paving, hill and streets, from `lisbon-alameda.json` beside it.
+
+- **Outlines** of the lawns, paving, curbs, playground, vents, metro stairs, crossings and cycle lanes, and the spots of the lamps and bus shelters, are read off the national [aerial photo of 2025](https://dados.gov.pt/pt/datasets/ortofotos-25-cm-portugal-continental-2025/) by the Direção-Geral do Território (CC BY 4.0), on January 2, 2027. The lines of the streets and the houses are the map's own.
+- **Worn grass** is where that photo of June 2025 shows it, in softer colors.
+- **Heights of 75 houses** along these streets, and of the kiosk, are from the same laser scan as above.
+- **Estimated:** the size of the paving stones, the heights of lamps, shelters and walls, the lines between the lanes, some crossings, and the ground under the trees on the hill, which hide it.

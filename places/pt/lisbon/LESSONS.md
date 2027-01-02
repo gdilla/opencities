@@ -13,3 +13,11 @@
 - **The old lanes are narrower than the map draws them.** `lisbon-streets.mjs` narrows 105 of them to the space between their houses. Run `lisbon-trees.mjs` after it and after `lisbon-roofs.mjs`, because it moves trees out of houses, and the site does that only for houses in `buildings`, not in `parts`.
 - **The Fonte Luminosa stands against a cliff of 14 m.** The coarse ground drew it as a slope, so the square in front lay on a hillside. After a rebuild, `npm run houses` or `npm run roads`, run `lisbon-fonte-ground.mjs`, `lisbon-fonte.mjs`, `lisbon-fonte-water.mjs` and `lisbon-fonte-trees.mjs` from `site/scripts/art/`, in this order and after the scripts for Arroios. Restore `place.json` after the second one, which writes it another way.
 - **A model's foot is the ground at its `at`.** At the foot of a cliff that can be anything, so the fountain's `at` is in the middle of its pool, where the finer ground is level.
+
+## Lawns, paving and streets as one model
+
+- **The map's photo is too coarse here.** Away from the center one pixel is almost 6 m, so the lawns of the Alameda were gray and the streets had no edges. `lisbon-alameda.mjs` lays one light model over the ground instead: 460 KB up close, and its plain version makes the lawns green from far away too.
+- **Lay streets 7 cm and sidewalks 21 cm over the ground,** so the map's own don't show through. In the park the paving comes down to 8 cm, or people would sink in.
+- **Worn grass needs many small steps of color.** Three looked like camouflage, and seven look like a lawn.
+- **Guessed heights were up to 30 m off** for the houses along the Alameda. The laser scan is better.
+- Run it after `lisbon-fonte-ground.mjs` and after any command that guesses heights again.
