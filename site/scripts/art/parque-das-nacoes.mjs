@@ -7,10 +7,10 @@ import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { ShapeUtils, Vector2 } from "three";
-import { gon, kit, rect } from "./temple-kit.mjs";
+import { gon, kit, rect, roll } from "./temple-kit.mjs";
 
 const FOLDER = "examples/parque-das-nacoes/map", SOURCE = "https://github.com/william-wei-zhu/opencities/blob/main/site/scripts/art/parque-das-nacoes.mjs", outlines = JSON.parse(readFileSync(new URL("./parque-das-nacoes.json", import.meta.url), "utf8"));
-const { PI, abs, cos, max, min, sin, sqrt } = Math, TAU = 2 * PI, mix = (a, b, t) => a + (b - a) * t;
+const { PI, abs, cos, floor, hypot, max, min, round, sin, sqrt } = Math, TAU = 2 * PI, mix = (a, b, t) => a + (b - a) * t;
 const WHITE = "metal #e9ebe9", CONCRETE = "concrete #cfcbc2", GLASS = "glass #4d6878", PALE = "paint #c3dedb";
 
 /** An outline's corners, counterclockwise from above. */
@@ -149,6 +149,110 @@ function ship(k) {
   k.box("concrete #c9c6be", low + L * 0.45, cy, L * 0.4, 6, 81, 82.4);
 }
 
+/** Vodafone Portugal's head office. Spots in it are [u, v]: meters east and north from its south-west corner, along its own walls. Heights are above the sea, as in the laser scan. */
+function vodafone(k) {
+  const n = hypot(11, 174), V = [11 / n, 174 / n], U = [V[1], -V[0]], FOOT = -2, at = (u, v) => [0, 1].map((i) => (u - 100) * U[i] + (v - 44) * V[i]), up = (z) => z + 1.1;
+  const box = (m, u0, u1, v0, v1, z0, z1, o = {}) => k.prism(m, [at(u0, v0), at(u1, v0), at(u1, v1), at(u0, v1)], up(z0), up(z1), { base: true, ...o });
+  // Few colors, because the light version from far away keeps only about 16.
+  const PALE = "concrete #d3d0c7", WALL = "concrete #d6cfbf", RIM = "paint #e3e4df", ROOF = "concrete #b5aa98", DARK = "glass #4c5f66", GREEN = "glass #4c7478", FRAME = "metal #a9afb1", SILVER = ["metal #c3c8ca", "metal #a9afb1", "metal #d3d7d8", "metal #a9afb1"], RED = "paint #d5141b", STEP = 4.05;
+  const strip = (w, m, z0, z1) => k.quad(m, w.p(0, z0), w.p(w.long, z0), w.p(w.long, z1), w.p(0, z1));
+  let seed = 1; const chance = () => roll(seed++);
+  // A wall with a strip of windows on each floor, and three rows of aluminum shingles over it, each tilted its own way.
+  const shingled = (a, b, low, floors) => {
+    const w = k.wall(DARK, at(...a), at(...b), up(low), up(low + floors * STEP)), many = round(w.long / 1.8), wide = w.long / many;
+    for (let f = 0; f < floors; f++) {
+      const z = up(low + f * STEP); strip(w, DARK, z, z + 1.35); strip(w, SILVER[1], z + 1.35, z + STEP); w.block(FRAME, 0, w.long, z, z + 0.12, 0.12);
+      for (let i = 0; i <= many; i++) w.block(FRAME, max(0, i * wide - 0.05), min(w.long, i * wide + 0.05), z, z + 1.4, 0.08);
+      // Behind some windows a blind is down.
+      for (let i = 0; i < many; i++) if (chance() < 0.3) w.block("paint #a9afb1", i * wide + 0.1, (i + 1) * wide - 0.1, z + 0.5, z + 1.4, 0.03);
+      for (let r = 0; r < 3; r++) for (let i = 0; i < many; i++) {
+        const m = SILVER[floor(chance() * 4)], z0 = z + 1.32 + r * 0.9, z1 = z0 + 0.98, o = 0.14 + chance() ** 2 * 0.42, u0 = i * wide + 0.02, u1 = u0 + wide - 0.04, A = w.p(u0, z0, o), B = w.p(u1, z0, o), C = w.p(u1, z1, 0.06), D = w.p(u0, z1, 0.06), E = w.p(u0, z0, 0), F = w.p(u1, z0, 0);
+        k.quad(m, A, B, C, D); k.tri(m, E, A, D); k.tri(m, B, F, C); k.quad(m, E, F, B, A);
+      }
+    }
+  };
+  // The sides toward the garden and the courtyard: bands of glass between pale ones.
+  const banded = (a, b, low, floors) => {
+    const w = k.wall(GREEN, at(...a), at(...b), up(low), up(low + floors * STEP)), many = max(1, round(w.long / 3));
+    for (let f = 0; f < floors; f++) { const z = up(low + f * STEP); strip(w, GREEN, z, z + 2.5); strip(w, PALE, z + 2.5, z + STEP); w.block(PALE, 0, w.long, z + 2.5, z + STEP, 0.3); for (let i = 1; i < many; i++) w.block(FRAME, (i * w.long) / many - 0.05, (i * w.long) / many + 0.05, z, z + 2.5, 0.07); }
+  };
+  // A flat roof with a low rim, two rows of solar panels and three skylights. `out` is its outer side.
+  const roof = (u0, u1, v0, v1, z, rim, panels, south) => {
+    box(ROOF, u0, u1, v0, v1, z - 0.4, z, { base: false });
+    for (const [a, b, c, d] of [[u0, u1, v0, v0 + 0.5], [u0, u1, v1 - 0.5, v1], [u0, u0 + 0.5, v0, v1], [u1 - 0.5, u1, v0, v1]]) box(RIM, a, b, c, d, z - 0.4, rim);
+    const from = (d) => (south ? v0 + d : v1 - d);
+    for (const d of [5.5, 12]) solar(panels[0], panels[1], from(d), z);
+    for (const t of [0.14, 0.5, 0.86]) { const u = panels[0] + (panels[1] - panels[0]) * t; box(FRAME, u - 3.6, u + 3.6, from(17) - 1.4, from(17) + 1.4, z, z + 0.7); box(DARK, u - 2, u + 2, from(17) - 0.7, from(17) + 0.7, z + 0.7, z + 0.85); }
+  };
+  const solar = (u0, u1, v, z, deep = 1.35) => {
+    const many = round((u1 - u0) / 2), wide = (u1 - u0) / many, p = (u, w, h) => [...at(u, w), up(z + h)];
+    for (let i = 0; i < many; i++) { const a = u0 + i * wide + 0.05, b = a + wide - 0.1, s = v - deep, t = v + deep; k.quad("glass #27406b", p(a, s, 0.25), p(b, s, 0.25), p(b, t, 0.75), p(a, t, 0.75)); k.quad(FRAME, p(b, t, 0), p(a, t, 0), p(a, t, 0.75), p(b, t, 0.75)); }
+  };
+  const TALL = 9.1, TOP = 45.55, LOW = TALL + 3 * STEP;
+  // The two tall blocks and the two low wings. Their outer sides have shingles, the others bands of glass.
+  for (const [v0, v1, south] of [[0, 20, true], [68.5, 88.5, false]]) {
+    const outer = south ? v0 : v1, inner = south ? v1 : v0, line = (u0, u1, v, flip) => (flip ? [[u1, v], [u0, v]] : [[u0, v], [u1, v]]);
+    shingled(...line(0, 53.6, outer, !south), TALL, 9); shingled(...line(53.6, 128.5, outer, !south), TALL, 3);
+    banded(...line(5, 53.6, inner, south), TALL, 9); banded(...line(53.6, 128.5, inner, south), TALL, 3);
+    banded([53.6, v0], [53.6, v1], LOW, 6);
+    // The ends of the wings: shingles, and a corner of green glass toward the garden.
+    if (south) { shingled([128.5, 0], [128.5, 15], TALL, 3); banded([128.5, 15], [128.5, 20], TALL, 3); } else { banded([128.5, 68.5], [128.5, 73.5], TALL, 3); shingled([128.5, 73.5], [128.5, 88.5], TALL, 3); }
+    roof(0, 53.6, v0, v1, 45.2, 45.75, [5, 48], south); roof(53.6, 128.5, v0, v1, 21.2, 21.75, [78, 121], south);
+    // Under them the street floor stands back, behind pillars.
+    const b0 = south ? 1.8 : v0, b1 = south ? v1 : v1 - 1.8; box(DARK, 0.5, 127, b0, b1, FOOT, TALL); box(PALE, 0, 128.5, v0, v1, TALL - 0.5, TALL);
+    for (let u = 7; u < 128; u += 8.1) box(PALE, u - 0.35, u + 0.35, south ? 0.3 : v1 - 1, south ? 1 : v1 - 0.3, FOOT, TALL - 0.5);
+  }
+  // The blank wall on the west, in large pale slabs, and the narrow block behind it.
+  box(WALL, -0.25, 0.3, -0.3, 88.8, FOOT, 45.8, { base: false }); box(ROOF, 0.3, 5, 20, 68.5, 40.4, 40.9); banded([5, 20], [5, 68.5], TALL, 8);
+  { const w = k.wall(WALL, at(-0.26, 88.8), at(-0.26, -0.3), up(44), up(45.8)); w.done(); for (let z = TALL; z < 45; z += STEP / 2) w.block(ROOF, 0, w.long, up(z), up(z) + 0.05, 0.02); for (let u = 4.4; u < w.long; u += 4.45) w.block(ROOF, u, u + 0.05, up(TALL), up(45.8), 0.02); logo(k, w, 3.2, up(40), 3.6); }
+  // The block that joins the two over the garden, open underneath.
+  box(DARK, 43, 60, 20, 68.5, 31, 33.6); box(PALE, 42.8, 60.2, 20, 68.5, 30.7, 31); box(ROOF, 43, 60, 7.3, 80.9, 40.6, 41.1);
+  for (const [v0, v1] of [[7.3, 20], [68.5, 80.9]]) { box(PALE, 53.6, 59.9, v0, v1, LOW, 41.1); banded([60, v0], [60, v1], LOW, 3); }
+  for (const [a, b] of [[[60, 7.3], [60, 80.9]], [[43, 68.5], [43, 20]]]) {
+    const w = k.wall("paint #e3e4df", at(...a), at(...b), up(33.6), up(41.6)), many = round(w.long / 4); w.done(); box("paint #e3e4df", min(a[0], a[0] - 0.4), a[0], min(a[1], b[1]), max(a[1], b[1]), 41.1, 41.6);
+    for (const z of [33.6, 37.5, 41.4]) w.block(SILVER[0], 0, w.long, up(z), up(z) + 0.2, 0.1);
+    for (let i = 0; i < many; i++) { const u = ((i + 0.5) * w.long) / many; for (const z of [34.9, 38.8]) { w.block(SILVER[0], u - 0.65, u + 0.65, up(z), up(z) + 1.3, 0.07); w.block(DARK, u - 0.45, u + 0.45, up(z) + 0.2, up(z) + 1.1, 0.1); } w.block(SILVER[0], (i * w.long) / many, (i * w.long) / many + 0.06, up(33.8), up(41.4), 0.05); }
+  }
+  for (const v of [26, 34.5, 43, 51.5, 60]) solar(46, 56.5, v, 41.1);
+  // The courtyard on the west, with its glazed walkways.
+  box(RIM, 5, 43, 20, 68.5, FOOT, 7.5, { base: false }); box(GREEN, 11, 17, 20, 68.5, 7.5, 9.6); for (let v = 21; v < 68; v += 1.6) box(RIM, 10.9, 17.1, v, v + 0.16, 7.5, 9.7); box(PALE, 5, 43, 49, 54, 7.5, 9.9);
+  // The terrace over the street, on pillars.
+  const PAVE = "stone #d6cfbf", slab = (u0, u1, v0, v1, m = PAVE) => box(m, u0, u1, v0, v1, 8.2, TALL);
+  slab(43, 88, 20, 68.5); slab(105.5, 133.5, 20, 68.5); slab(128.5, 133.5, 3.4, 20); slab(128.5, 133.5, 68.5, 84.6); slab(88, 105.5, 20, 21); slab(88, 105.5, 66.9, 68.5); slab(88, 105.5, 45.6, 49.4, PALE);
+  box(DARK, 43, 88, 20, 68.5, FOOT, 8.2); for (const [v0, v1] of [[20, 40.5], [47.5, 68.5]]) box(DARK, 105.5, 128, v0, v1, FOOT, 8.2); box(DARK, 105.5, 116, 40.5, 47.5, FOOT, 8.2);
+  for (let v = 5; v < 84; v += 8.7) if (abs(v - 44) > 4) box(PALE, 131.6, 132.5, v - 0.45, v + 0.45, FOOT, 8.2);
+  const rail = (a, b) => { const A = at(...a), B = at(...b), many = round(hypot(B[0] - A[0], B[1] - A[1]) / 2.5), q = (t, z) => [A[0] + (B[0] - A[0]) * t, A[1] + (B[1] - A[1]) * t, up(TALL) + z]; for (const z of [0.55, 1.05]) k.bar(FRAME, q(0, z), q(1, z), 0.05, 0.05); for (let i = 0; i <= many; i++) k.bar(FRAME, q(i / many, 0), q(i / many, 1.05), 0.05, 0.05); };
+  rail([133.3, 3.6], [133.3, 84.4]); for (const [v0, v1] of [[21, 45.6], [49.4, 66.9]]) { rail([88, v0], [88, v1]); rail([105.5, v0], [105.5, v1]); } for (const v of [45.7, 49.3]) rail([88, v], [105.5, v]);
+  // The sunken garden and its hedges.
+  box("concrete #d6cfbf", 88, 105.5, 20, 68.5, FOOT, 0.6, { base: false });
+  for (const [v, d] of [[24, 2.2], [30.5, 4.4], [37.5, 2.6], [54, 3], [61, 5.4]]) for (let u = 90; u < 103.5; u += 1.5) { const h = 1.5 + chance() * 1.1; box(chance() < 0.5 ? "planting #4f6b3a" : "planting #647d45", u, u + 1.62, v - d / 2 - chance() * 0.3, v + d / 2 + chance() * 0.3, 0.5, 0.6 + h, { base: false }); }
+  // The round garden: beds between paths, cut off by the block that joins the two sides.
+  const round2 = (r, n = 40) => Array.from({ length: n + 1 }, (_, i) => { const a = -2.34 + (i / n) * 4.68; return [max(60.8, 70 + r * cos(a)), 35 + r * sin(a)]; }), disc = (m, r, z0, z1) => k.prism(m, turned(round2(r).map(([u, v]) => at(u, v))), up(z0), up(z1));
+  disc("stone #b5aa98", 13, TALL, TALL + 0.12);
+  for (let u = 61.2; u < 83; u += 2.7) for (let v = 22.6; v < 48; v += 2.7) { const c = [u + 1.25, v + 1.25], r = hypot(c[0] - 70, c[1] - 35); if (r > 11.4 || (r < 6.5 && chance() < 0.3)) continue; const h = 0.4 + chance() * 1.3, s = 1.15 + chance() * 0.25; box(chance() < 0.55 ? "planting #4f6b3a" : "planting #647d45", c[0] - s, c[0] + s, c[1] - s, c[1] + s, TALL + 0.1, TALL + h, { base: false }); }
+  // Young palms in the pale paving.
+  for (const [u, v] of [[63.5, 62], [63, 55], [68.5, 59], [69, 51.5], [74.5, 63.5], [75, 57], [75.5, 51], [80, 61], [81, 54.5], [84, 58], [84.5, 50], [80.5, 47.5]]) {
+    const [x, y] = at(u, v), z = up(TALL), h = 2 + chance() * 0.8; k.bar("wood #8a6552", [x, y, z], [x, y, z + h], 0.18, 0.18);
+    for (let i = 0; i < 9; i++) { const a = (i / 9) * TAU + chance() * 0.4, r = 1.1 + chance() * 0.4, c = cos(a), s = sin(a), m = [x + c * r * 0.55, y + s * r * 0.55, z + h + 0.5], e = [x + c * r, y + s * r, z + h + 0.05], o = [-s * 0.16, c * 0.16]; for (const g of [1, -1]) { const L = [m[0] + o[0] * g, m[1] + o[1] * g, m[2]], R = [m[0] - o[0] * g, m[1] - o[1] * g, m[2]]; k.tri("planting #647d45", [x, y, z + h], L, R); k.tri("planting #647d45", L, e, R); } }
+  }
+  // The wooden hexagons on the terrace. A 1 is only an outline.
+  for (const [u, v, ring] of HEXES) { const six = (r) => gon(u, v, r, 6, 0).map(([a, b]) => at(a, b)); if (!ring) { k.prism("paint #8a6552", six(2.45), up(TALL), up(TALL) + 0.14); continue; } const o = six(2.45), i = six(1.75), z = up(TALL) + 0.14; o.forEach((p, j) => { const q = (j + 1) % 6; k.quad("paint #8a6552", [...p, z], [...o[q], z], [...i[q], z], [...i[j], z]); }); }
+  // The red gate to the street.
+  for (const [v0, v1] of [[40, 40.7], [47.9, 48.6]]) box(RED, 133.2, 136, v0, v1, FOOT, 8.9); box(RED, 133.2, 136, 40, 48.6, 7.9, 8.9);
+  { const w = k.wall(RED, at(136, 40), at(136, 48.6), up(7.9), up(8.9)); w.done(); logo(k, w, 2.7, up(8.1), 0.62, "paint #e3e4df", RED); }
+}
+/** The office's sign: a round mark and the name, `tall` meters high. `u` is where it starts on the wall. */
+function logo(k, w, u, z, tall, ink = "paint #d5141b", hole = "paint #e3e4df") {
+  const r = tall / 2, c = [u + r, z + r], n = 28, dot = (m, x, y, q, out) => { for (let i = 0; i < n; i++) { const [a, b] = [i, i + 1].map((j) => (j / n) * TAU); k.tri(m, w.p(x, y, out), w.p(x + q * cos(a), y + q * sin(a), out), w.p(x + q * cos(b), y + q * sin(b), out)); } };
+  dot(ink, ...c, r, 0.16); dot(hole, c[0], c[1] - r * 0.1, r * 0.5, 0.2);
+  k.tri(hole, w.p(c[0] - r * 0.48, c[1] + r * 0.05, 0.2), w.p(c[0] + r * 0.05, c[1] + r * 0.35, 0.2), w.p(c[0] + r * 0.4, c[1] + r * 0.82, 0.2));
+  // Each letter as strokes in a box one unit high, so it needs no font.
+  const arc = (x, a0, a1, m = 10) => Array.from({ length: m + 1 }, (_, i) => { const a = ((a0 + ((a1 - a0) * i) / m) * PI) / 180; return [x + 0.42 * cos(a), 0.42 + 0.42 * sin(a)]; }), o = [arc(0.42, 0, 360, 16)];
+  const LETTERS = { v: [0.84, [[[0, 0.84], [0.42, 0], [0.84, 0.84]]]], o: [0.84, o], d: [0.84, [...o, [[0.84, 0], [0.84, 1.3]]]], a: [0.84, [...o, [[0.84, 0], [0.84, 0.84]]]], f: [0.5, [[[0.2, 0], [0.2, 1.1], [0.32, 1.27], [0.52, 1.27]], [[0, 0.8], [0.48, 0.8]]]], n: [0.8, [[[0, 0], [0, 0.84]], [[0, 0.5], [0.15, 0.76], [0.42, 0.84], [0.68, 0.74], [0.8, 0.5], [0.8, 0]]]], e: [0.84, [[[0.02, 0.42], [0.82, 0.42]], arc(0.42, 0, 310, 14)]] };
+  const s = tall * 0.52; let x = u + tall * 1.3; const y = z + tall * 0.2;
+  for (const l of "vodafone") { const [wide, lines] = LETTERS[l]; for (const line of lines) for (let i = 0; i + 1 < line.length; i++) k.bar(ink, w.p(x + line[i][0] * s, y + line[i][1] * s, 0.1), w.p(x + line[i + 1][0] * s, y + line[i + 1][1] * s, 0.1), s * 0.2, 0.16); x += (wide + 0.28) * s; }
+}
+const HEXES = [[124.1, 67.7, 0], [124.3, 63.6, 1], [120.8, 60.1, 0], [124.5, 59.3, 0], [118.9, 55.5, 0], [123.1, 55.3, 1], [121.3, 50.1, 1], [124.8, 53.8, 0], [119.6, 45.3, 1], [124.0, 45.6, 1], [126.0, 40.8, 0], [124.2, 37.4, 0], [126.7, 34.7, 0], [119.2, 32.7, 1], [125.2, 32.5, 1], [122.0, 25.8, 0], [126.0, 25.2, 0]];
 const MODELS = [
   { draw: station, id: "gare-do-oriente", name: "Gare do Oriente", building: "w1437052582", at: [38.7678, -9.099], replaces: "w39735033,w759763392,w884552859,w1318924211,w1433747980,w1433747981,w1433747982,w1433747983", flags: ["--open", "--carries"], notes: "The 17 m grid is published, and the plan is from the aerial photo and OpenStreetMap. The roof is 28 m over the street at its lowest points and 32.3 m at its highest in the laser scan. The branches of the steel trees and the glass fan are estimated from photos." },
   { draw: arena, id: "meo-arena", name: "MEO Arena", building: "w821784762", at: [38.7685, -9.094], replaces: "w821784760", flags: [], notes: "The outline is OpenStreetMap's, and the seams and skylights are from the aerial photo. The curve of the roof, up to 32.9 m, is from the laser scan. The wall under its rim is estimated." },
@@ -157,6 +261,7 @@ const MODELS = [
   { draw: aquarium, id: "oceanario-de-lisboa", name: "Oceanário de Lisboa", building: "w1016189633", at: [38.7635, -9.0937], replaces: "r3084517,w230062385,w1069604938,w1069604939,w1069604940,w1069604941", flags: [], notes: "The plan is from the aerial photo and OpenStreetMap, and the shape and colors from a photo. The heights, 24 m to the middle of the roof and 34 m to the tips of the masts, are estimated from that photo, because the laser scan that we used leaves the building out." },
   { draw: ship, id: "torre-sao-gabriel", name: "Torre São Gabriel", building: "w1015870543", spot: [116.6, -76], at: [38.7678, -9.099], flags: [], notes: "The outline is OpenStreetMap's, and the roof at 81 m, the steps of the prow and the horn of 110 m are from the laser scan. The floors are simplified." },
   { draw: ship, id: "torre-sao-rafael", name: "Torre São Rafael", building: "w240817325", spot: [33.5 + 0, 73.1], at: [38.7677, -9.0972], flags: [], notes: "The same shape as Torre São Gabriel beside it, which was built to the same plan." },
+  { draw: vodafone, id: "vodafone", name: "Vodafone Portugal", building: "r3257104", at: [38.766107, -9.096553], flags: [], notes: "The heights of the roofs, the terrace and the sunken garden are from DGT's 2024 laser scan. The tilt of each shingle, the plants, the height of the open side under the joining block and the panels' sizes are estimated from open photos. The courtyard on the west is drawn 3 m too high, because the map's ground is coarser." },
 ];
 const only = process.argv.slice(2), dir = mkdtempSync(join(tmpdir(), "nacoes-"));
 try {

@@ -15,6 +15,7 @@ The drawings are our own, in `site/scripts/art/parque-das-nacoes.mjs`. Sizes tha
 - **Gare do Oriente:** [Santiago Calatrava](https://calatrava.com/projects/oriente-station-lisboa.html) for the grid of the roof.
 - **Pavilhão de Portugal:** [ArchDaily](https://www.archdaily.com/583307) for the thickness of the canopy and its columns.
 - **São Gabriel and São Rafael:** [Wikipedia](https://en.wikipedia.org/wiki/List_of_tallest_buildings_in_Portugal) for the 110 m, which the scan confirms.
+- **Vodafone Portugal:** every height and outline is from the laser scan, and the roofs, garden and terrace are from the aerial photo.
 
 We looked at these photos on Wikimedia Commons for shapes and colors, and copied none:
 
@@ -31,3 +32,5 @@ We looked at these photos on Wikimedia Commons for shapes and colors, and copied
 | [Pala do Pavilhão de Portugal](https://commons.wikimedia.org/wiki/File:Pala_do_Pavilh%C3%A3o_de_Portugal.jpg) | Pedro Simões | CC BY 2.0 |
 | [Panoramic view, Parque das Nações](https://commons.wikimedia.org/wiki/File:Panoramic_view,_Parque_das_Na%C3%A7%C3%B5es,_Lisbon,_Portugal_julesvernex2.jpg) | Jules Verne Times Two | CC BY-SA 4.0 |
 | [Lisbon Oceanarium 2](https://commons.wikimedia.org/wiki/File:Lisbon_Oceanarium_2.jpg) | Carlos Costa, European Commission | CC BY 4.0 |
+| [Edificio Vodafone from the front](https://commons.wikimedia.org/wiki/File:Edificio_Vodafone_from_the_front.JPG) | Threeohsix | CC BY-SA 4.0 |
+| [Vodafone at Parque das Nações](https://commons.wikimedia.org/wiki/File:Vodafone_at_Parque_das_Na%C3%A7%C3%B5es.JPG) | Threeohsix | CC BY-SA 4.0 |
