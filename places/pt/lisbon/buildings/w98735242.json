@@ -30,7 +30,7 @@
       ],
       "top": 16.0,
       "roof": "flat",
-      "roofColor": "#d9dad9"
+      "roofColor": "#dadad8"
     },
     {
       "outline": [
@@ -71,7 +71,7 @@
       "roof": "gable",
       "roofHeight": 2.5,
       "ridge": "short",
-      "roofColor": "#d9dad9"
+      "roofColor": "#dadad8"
     }
   ]
 }
