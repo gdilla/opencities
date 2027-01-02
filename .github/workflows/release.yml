@@ -6,9 +6,8 @@ on:
     workflows: [Check, Full check]
     types: [completed]
     branches: [main]
-  schedule: # When GitHub loses one of those, and to notice when nothing moves
+  schedule: # When GitHub loses one of those, and to notice when nothing moves. GitHub skips most of these, so "Release clock" starts it at the right times
     - cron: "17,47 * * * *"
-    - cron: "1,36 * * * *" # Right after RELEASE_TIMES on the hour, and in time to ask for the full check 25 minutes before
   workflow_dispatch:
 permissions:
   contents: read
