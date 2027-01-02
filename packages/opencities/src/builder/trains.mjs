@@ -69,6 +69,8 @@ const KINDS = {
   far: { cars: ["cab", "mid", "mid", "mid", "mid", "mid", "mid", "-cab"], long: [26, 25], nose: 6, speed: 28, wait: 60, every: 1200 },
   /** Behind a locomotive, where there are no wires. */
   hauled: { cars: ["loco", "mid", "mid", "mid", "mid", "-cab"], long: [25, 25], nose: 0.9, speed: 22, wait: 40, every: 600 },
+  /** The Circumetnea's two-car diesel trains are 37 m long: https://it.wikipedia.org/wiki/Autotreno_FCE_DMU_001-004. The line allows them 50 km/h: https://it.wikipedia.org/wiki/Ferrovia_Circumetnea. The same company's metro in Catania has other trains. */
+  etna: { cars: ["cab", "-cab"], long: [18.2, 18.2], nose: 1.6, speed: 13.9, wait: 40, every: 1200 },
   /** Where the map has a railway but no line on it, and no station. */
   freight: { cars: ["loco", "loco", ...Array(18).fill("wagon")], long: [15, 15], nose: 0.9, speed: 13, wait: 0, every: 1200 },
 };
@@ -491,7 +493,7 @@ export function chainsOf(members, net, { straight, route } = walker(net)) {
 }
 
 /** What kind of trains a line has. */
-const kindOf = (t, wired) => (t.route === "subway" ? "metro" : t.route === "light_rail" ? "light" : /long_distance|high_speed|night|international|national/.test(t.service ?? "") || /^(Amtrak|Eurostar|Avanti|LNER|SNCF Voyageurs|VIA Rail)/i.test(`${t.operator ?? ""}`) ? (wired ? "far" : "hauled") : wired ? "local" : "hauled");
+const kindOf = (t, wired) => (t.operator === "FCE" && t.route === "train" ? "etna" : t.route === "subway" ? "metro" : t.route === "light_rail" ? "light" : /long_distance|high_speed|night|international|national/.test(t.service ?? "") || /^(Amtrak|Eurostar|Avanti|LNER|SNCF Voyageurs|VIA Rail)/i.test(`${t.operator ?? ""}`) ? (wired ? "far" : "hauled") : wired ? "local" : "hauled");
 
 /** The net of a place's tracks, with how high everything is. */
 function groundwork(elements, { center, reach, id = "" }, scene, { measured, beds, models = [], halls = [] } = {}) {
@@ -766,7 +768,7 @@ function linesOf(relations, net, walk, { stops, stands, flat, half, wayAt }) {
     }
   }
   // The busiest kinds first, then the ones that people see most of.
-  const rank = { metro: 0, light: 1, local: 2, hauled: 3, far: 4 }, kept = [];
+  const rank = { metro: 0, light: 1, local: 2, etna: 2, hauled: 3, far: 4 }, kept = [];
   out.sort((a, b) => rank[a.kind] - rank[b.kind] || b.open - a.open);
   for (const l of out) {
     const same = (k) => { let both = 0; for (const x of l.way) if (k.set.has(x)) both += x.long; return both / l.way.reduce((s, x) => s + x.long, 0); };
@@ -888,9 +890,9 @@ function timetable(lines, net, walk, rails, say) {
 /** The looks of a train: bare metal or white with the color of its line. */
 function addTrain(rails, look, kind, color) {
   if (rails.trains[look]) return;
-  const { cars, long: [end, mid], nose, speed } = KINDS[kind], own = color ?? { metro: "#3a6ea5", light: "#3a6ea5", local: "#2f6f8f", far: "#33475b", hauled: "#3d5a80", freight: "#8a4b2a" }[kind], body = kind === "metro" ? "#bfc4c7" : kind === "hauled" ? "#c3c7c9" : "#e9ebea", dark = "#3b4147";
+  const { cars, long: [end, mid], nose, speed } = KINDS[kind], own = color ?? { metro: "#3a6ea5", light: "#3a6ea5", local: "#2f6f8f", far: "#33475b", hauled: "#3d5a80", etna: "#d8352b", freight: "#8a4b2a" }[kind], body = kind === "metro" ? "#bfc4c7" : kind === "hauled" ? "#c3c7c9" : "#e9ebea", dark = "#3b4147";
   const names = Object.fromEntries([...new Set(cars.map((c) => c.replace(/^-/, "")))].map((c) => [c, `${look} ${c}`]));
-  for (const [c, name] of Object.entries(names)) rails.cars[name] = c === "wagon" ? { long: 14, paint: ["#7a4a35", "#7a4a35", "#2c2d30", "#2c2d30"], look: "wagon" } : c === "loco" ? { long: 20, paint: [own, "#e6e8e8", dark, "#4a4f54"], nose: 0.9, look: "loco" } : { long: carLong(c, end, mid), paint: [body, kind === "far" ? dark : own, dark, "#9da3a7"], low: own, doors: kind === "metro" ? "#aab0b4" : own, ...(c === "cab" && { nose, ...(kind !== "metro" && kind !== "far" && { front: own }) }) };
+  for (const [c, name] of Object.entries(names)) rails.cars[name] = c === "wagon" ? { long: 14, paint: ["#7a4a35", "#7a4a35", "#2c2d30", "#2c2d30"], look: "wagon" } : c === "loco" ? { long: 20, paint: [own, "#e6e8e8", dark, "#4a4f54"], nose: 0.9, look: "loco" } : { long: carLong(c, end, mid), paint: [body, kind === "far" ? dark : kind === "etna" ? "#2f78bd" : own, dark, "#9da3a7"], low: own, doors: kind === "metro" ? "#aab0b4" : own, ...(c === "cab" && { nose, ...(kind !== "metro" && kind !== "far" && { front: own }) }) };
   const list = cars.map((c) => (c.startsWith("-") ? `-${names[c.slice(1)]}` : names[c]));
   rails.trains[look] = { cars: list, speed };
   rails.trains[`${look} back`] = { cars: [...list].reverse().map((c) => (c.startsWith("-") ? c.slice(1) : `-${c}`)), speed };

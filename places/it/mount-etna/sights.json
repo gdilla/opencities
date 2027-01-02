@@ -1,0 +1,11 @@
+{"source":"OpenStreetMap contributors and Wikidata","license":"ODbL","read":"2027-01-02",
+"sights":{
+"n58999222":{"kind":"peak","name":"Etna","at":[37.7510251,14.9940321],"elevation":3403,"wikidata":"Q16990","website":"https://www.ct.ingv.it/index.php","names":{"zh":"埃特纳火山","es":"Monte Etna","ja":"エトナ火山","de":"Ätna","ko":"에트나산","hi":"एतना पर्वत","ru":"Этна","he":"אטנה","ar":"جبل إتنا","tr":"Etna Yanardağı","vi":"Núi Etna","th":"เขาเอตนา"}},
+"n718596990":{"kind":"peak","name":"Monte Leporello","at":[37.7368708,14.9313951],"elevation":1749,"wikidata":"Q3861677"},
+"n2020172869":{"kind":"peak","name":"Monte Zoccolaro","at":[37.7144604,15.0563912],"elevation":1739,"wikidata":"Q3862136"},
+"n922473957":{"kind":"peak","name":"Monte Ilice","at":[37.6646708,15.0817148],"elevation":911,"wikidata":"Q3861632"},
+"n560067058":{"kind":"peak","name":"Monte Mojo","at":[37.9092205,15.0486948],"elevation":629,"wikidata":"Q3861751"},
+"n2269303355":{"kind":"peak","name":"Punta Lucia","at":[37.7647822,14.9858467],"elevation":2932,"wikidata":"Q31639308","names":{"it":"punta Lucia"}},
+"n443142091":{"kind":"peak","name":"Monte Frumento delle Concazze","at":[37.7699655,15.0406448],"elevation":2151,"wikidata":"Q31639282","names":{"it":"monte Frumento delle Concazze"}},
+"n7566715678":{"kind":"peak","name":"Monte Pizzo","at":[37.8711185,15.1341069],"elevation":822,"wikidata":"Q31610108","names":{"it":"monte Pizzo"}}
+}}

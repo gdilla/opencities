@@ -29,6 +29,14 @@ test("a short overpass clears the road beneath, and its approaches rise to meet 
   assert.ok(Math.max(...slopes(r)) < 0.07);
 });
 
+test("a small bridge that a place marks as low lies on the ground, and the streets down the hill from it do too", () => {
+  const hill = ([x]) => Math.max(0, 200 - Math.abs(x) * 0.17), ways = overpass.map((w, i) => ({ ...w, id: i })), rise = (r) => Math.max(...r.h.map((up, i) => up - r.V[i].g));
+  assert.ok(rise(solve(ways, { ground: hill })) >= 6.5, "a usual bridge clears the road beneath");
+  const r = solve(ways, { ground: hill, surveyed: Object.assign(() => undefined, { low: new Set([1]) }) });
+  assert.equal(r.counts.crossings, 0);
+  assert.ok(rise(r) < 0.05);
+});
+
 test("a scan's height of a covered bridge is that of the roads beside it, not of its roof", () => {
   const path = bridge("cycleway", [[0, 0], [200, 0]], 1, { covered: "yes" }), to = ({ x, y }) => [x, y], scan = (sides) => (x, y) => (Math.abs(y) < 3 ? 20 : sides);
   assert.equal(underCover([path], to, scan(13))(100, 0), 13);

@@ -9,6 +9,8 @@ import { number } from "./sections.mjs";
 
 /** How far apart a label and its entry may be, in meters: on the map itself, and in Wikidata, which often marks a mountain loosely. */
 const SAME = 700, LINKED = 1500;
+/** Whether a spot on the map is a summit. OpenStreetMap calls a volcano's own one by another word, so Etna and its craters once had no name. */
+export const isSummit = (tags) => tags?.natural === "peak" || tags?.natural === "volcano";
 /** Every peak and waterfall the viewer names, with where its label stands in meters from the center. Those nobody writes about stay unnamed. */
 export const labelled = ({ peaks = [], falls = [] }) => [
   ...falls.filter(([, , fame]) => fame > 1).map(([name, tall, , x, y]) => ({ kind: "fall", name, height: tall, x: x / 2, y: y / 2 })),
@@ -38,7 +40,7 @@ export async function addSights(folder, say) {
   const extra = place.named ?? [];
   if (place.kind !== "park" || !(labels.length || extra.length)) return say(`${folder} has no named peaks or waterfalls.`);
   const [lat, lon] = place.center, half = (scene.reach * 1.05) / 111320, wide = half / Math.cos((lat * Math.PI) / 180), box = [lat - half, lon - wide, lat + half, lon + wide].map((n) => n.toFixed(5)).join(",");
-  const marks = match(labels, await overpass(`[out:json][timeout:90];(node["natural"="peak"]["name"](${box});node["waterway"="waterfall"]["name"](${box}););out;`, { maxAge: RECENT }), place.center);
+  const marks = match(labels, await overpass(`[out:json][timeout:90];(node["natural"~"^(peak|volcano)$"]["name"](${box});node["waterway"="waterfall"]["name"](${box}););out;`, { maxAge: RECENT }), place.center);
   // Spots someone chose by hand in place.json, such as a famous camp. The map says where they are and how high.
   if (extra.length) {
     const nodes = new Map((await overpass(`[out:json][timeout:60];node(id:${extra.map((x) => x.id.slice(1)).join(",")});out;`, { maxAge: RECENT })).map((e) => [`n${e.id}`, e]));

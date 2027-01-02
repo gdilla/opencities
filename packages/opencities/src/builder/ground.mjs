@@ -270,6 +270,12 @@ export const PHOTOS = {
     at: ([w, s, e, n], size) => `https://geoserveis.icgc.cat/servei/catalunya/orto-territorial/wms?${new URLSearchParams({ SERVICE: "WMS", VERSION: "1.3.0", REQUEST: "GetMap", LAYERS: "ortofoto_color_vigent", STYLES: "", CRS: "EPSG:4326", BBOX: [s, w, n, e].join(","), WIDTH: size, HEIGHT: size, FORMAT: "image/png", TRANSPARENT: "TRUE" })}`,
     source: { name: "Institut Cartogràfic i Geològic de Catalunya (ICGC), Ortofoto Territorial", license: "CC BY 4.0", url: "https://www.icgc.cat/ca/Geoinformacio-i-mapes/Dades-i-productes/Imatge/Ortofoto-Territorial" },
   },
+  // Only around Mount Etna. August 31, 2026 had no clouds and no snow, and that month's lava had reached the Valle del Bove. Two satellites passed that day, so the western tiles lie on top and their seam falls east of the mountain. The smoke is the volcano's own.
+  etna: {
+    country: "it", area: [37.65, 14.8, 37.95, 15.18], snowy: true, roads: { color: "#5f5d5b", strength: 0.9 },
+    at: satellite(["S2B_MSIL2A_20260831T094029_R036_T33SWB_20260831T133710", ...["SWC", "SVC", "SVB"].map((tile) => `S2A_MSIL2A_20260831T095101_R079_T33${tile}_20260831T175914`)], { range: "1000,4200", gamma: 1.5 }),
+    source: { name: "Contains modified Copernicus Sentinel data 2026", license: "Copernicus Sentinel data terms (free, full and open)", url: "https://sentinels.copernicus.eu/documents/247904/690755/Sentinel_Data_Legal_Notice" },
+  },
   // Only around Mount Fuji.
   jp: { area: FUJI, snowy: true, read: fujiPhoto, source: FUJI_PHOTO },
   // Only around Kyoto.

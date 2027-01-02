@@ -44,6 +44,9 @@ export const raisesPeaks = (center) => Boolean(cityAt(center)?.peaks) && cityAt(
 /** Whether this city's summits are on its map. With `peaks: "named"` the ground stays as it was measured. */
 export const namesPeaks = (center) => Boolean(cityAt(center)?.peaks);
 
+/** Whether a volcano's own spot on the map marks its highest rim, so the ground may rise to it. On most volcanoes it stands inside the crater, which would fill up. */
+export const raisesVolcano = (center) => Boolean(cityAt(center)?.volcano);
+
 /** Whether this city's waterfalls are drawn, as a park's are. */
 export const drawsFalls = (center) => Boolean(cityAt(center)?.falls);
 

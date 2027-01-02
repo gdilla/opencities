@@ -49,6 +49,7 @@ import { lightWells, leavesOldBlocks, matchesTrees, slightCorners } from "./reco
 import { withoutWells } from "./wells.mjs";
 import { besideRoads, matched, withoutOldBlocks } from "./matched.mjs";
 import { namesPeaks } from "./records.mjs";
+import { isSummit } from "./sights.mjs";
 import { bareParksIn } from "./records.mjs";
 import { onRoads, standing, within } from "./standing.mjs";
 import { asAccess, NAMED, namedStreets } from "./ways.mjs";
@@ -99,10 +100,10 @@ export async function readMap(center, reach, kind, { trees = true, extract, lush
     [`way["highway"~"^(${roads})$"]`, ...(paths ? crossings : CLOSED)],
     ['way["natural"~"^(water|wood|coastline)$"]', 'relation["natural"~"^(water|wood)$"]', 'way["landuse"~"^(forest|grass|recreation_ground|cemetery|meadow)$"]', 'relation["landuse"~"^(forest|cemetery)$"]', 'way["leisure"~"^(park|golf_course|garden|pitch|stadium|swimming_pool)$"]', 'relation["leisure"~"^(park|golf_course|garden|stadium)$"]', 'way["man_made"="pier"]', 'relation["man_made"="pier"]', ...BEACHES, 'way["water"="reflecting_pool"]', 'way["waterway"~"^(river|stream)$"]', ...(kind === "park" || drawsFalls(center) ? ['node["waterway"="waterfall"]'] : []), ...(lush ? ['way["natural"~"^(scrub|heath|grassland|shrubbery)$"]', 'relation["natural"~"^(scrub|heath|grassland)$"]'] : []), ...(leafy ? ['way["natural"="scrub"]', 'relation["natural"="scrub"]', 'way["landuse"~"^(allotments|village_green)$"]', 'relation["landuse"~"^(allotments|village_green)$"]'] : [])],
     // Skipped where the city's own list of trees is used.
-    ...(trees ? [['node["natural"~"^(tree|peak)$"]', 'way["amenity"~"^(university|college)$"]', 'relation["amenity"~"^(university|college)$"]', 'node["amenity"~"^(university|college)$"]']] : []),
+    ...(trees ? [['node["natural"~"^(tree|peak|volcano)$"]', 'way["amenity"~"^(university|college)$"]', 'relation["amenity"~"^(university|college)$"]', 'node["amenity"~"^(university|college)$"]']] : []),
   ];
   // Summits come with the trees above, and are asked for on their own where a city's list or a scan has those.
-  if (!trees && (kind === "park" || namesPeaks(center))) questions[3].push('node["natural"="peak"]');
+  if (!trees && (kind === "park" || namesPeaks(center))) questions[3].push('node["natural"~"^(peak|volcano)$"]');
   if (raisesRails(center)) questions[2].push(RAILS);
   // Harbor docks are often mapped without being called water.
   questions[3].push('way["waterway"="dock"]', 'relation["waterway"="dock"]');
@@ -595,7 +596,7 @@ export function buildScene({ center, reach, kind, map, hills = null, bridges = [
       const at = p.to(e);
       if (Math.max(...at.map(Math.abs)) > h) continue;
       if (t.natural === "tree") mappedTrees.push([...at, treeHeight(e), shapeFrom(t)]);
-      else if (t.natural === "peak" && t.name) peaks.push([t["name:en"] ?? t.name, ...at, Math.round(number(t.ele) ?? 0), fame[t.wikidata] ?? 0]);
+      else if (isSummit(t) && t.name) peaks.push([t["name:en"] ?? t.name, ...at, Math.round(number(t.ele) ?? 0), fame[t.wikidata] ?? 0]);
     } else if (t.natural === "coastline" || t.natural === "beach") continue;
     // Filled like islands in a pond, these would hide their own canals. The water reaches as far as the ground around the map does.
     else if (lagoon && t.natural === "water" && e.type === "relation" && holes(e).length) water.push(...lagoonWater(shaped(outers(e)), shaped(holes(e))));

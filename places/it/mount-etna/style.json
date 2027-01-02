@@ -1,0 +1,31 @@
+{
+  "about": "Cream, ocher and faded rose plaster with dark lava stone, under clay tiles, on black lava, pine woods and vineyards below the snow of the summit.",
+  "walls": [
+    "#e0d0b0",
+    "#dcc49a",
+    "#e6dac2",
+    "#d6b396",
+    "#cfa48a",
+    "#cfc4b2",
+    "#9b948b"
+  ],
+  "roofs": [
+    "#b9ad9a",
+    "#a59b8d",
+    "#c6bcab"
+  ],
+  "ground": "#80705a",
+  "road": "#5f5d5c",
+  "green": "#66763f",
+  "tiles": [
+    "#b98c6b",
+    "#a9795a",
+    "#c19c79",
+    "#9d7052"
+  ],
+  "wild": "#6d7650",
+  "rock": "#6b655f",
+  "conifers": true,
+  "clear": 30000,
+  "glass": 0.1
+}

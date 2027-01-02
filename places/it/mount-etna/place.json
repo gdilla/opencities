@@ -1,0 +1,284 @@
+{
+  "id": "it/mount-etna",
+  "name": "Mount Etna",
+  "region": "Sicily",
+  "country": "Italy",
+  "names": {
+    "zh": {
+      "name": "埃特纳火山",
+      "region": "西西里岛"
+    },
+    "es": {
+      "name": "Monte Etna",
+      "region": "Sicilia"
+    },
+    "fr": {
+      "name": "Etna",
+      "region": "Sicile"
+    },
+    "ja": {
+      "name": "エトナ火山",
+      "region": "シチリア州"
+    },
+    "de": {
+      "name": "Ätna",
+      "region": "Sizilien"
+    },
+    "pt": {
+      "name": "Etna",
+      "region": "Sicília"
+    },
+    "it": {
+      "name": "Etna",
+      "region": "Sicilia"
+    },
+    "ko": {
+      "name": "에트나산",
+      "region": "시칠리아"
+    },
+    "hi": {
+      "name": "एतना पर्वत",
+      "region": "Sicilia"
+    },
+    "pl": {
+      "name": "Etna",
+      "region": "Sycylia"
+    },
+    "ru": {
+      "name": "Этна",
+      "region": "Сицилия"
+    },
+    "he": {
+      "name": "אטנה",
+      "region": "סיציליה"
+    },
+    "fi": {
+      "name": "Etna",
+      "region": "Sisilia"
+    },
+    "ar": {
+      "name": "جبل إتنا",
+      "region": "صقلية"
+    },
+    "id": {
+      "name": "Etna",
+      "region": "Sicilia"
+    },
+    "tr": {
+      "name": "Etna Yanardağı",
+      "region": "Sicilya"
+    },
+    "vi": {
+      "name": "Núi Etna",
+      "region": "Sicilia"
+    },
+    "th": {
+      "name": "เขาเอตนา",
+      "region": "แคว้นซิซิลี"
+    }
+  },
+  "kind": "park",
+  "center": [
+    37.8,
+    14.986
+  ],
+  "reach": 15000,
+  "population": null,
+  "populationSource": null,
+  "qualifies": "Mount Etna is a real place on OpenStreetMap.",
+  "osm": "relation/14398078",
+  "wikidata": "Q16990",
+  "style": "mount-etna",
+  "maintainers": [
+    "gdilla"
+  ],
+  "photos": [
+    3000,
+    6900,
+    15750
+  ],
+  "photoSpots": {
+    "near": [
+      37.861,
+      15.132
+    ],
+    "mid": [
+      37.835,
+      14.89
+    ]
+  },
+  "counts": {
+    "mapped": 38039,
+    "drawn": 38039,
+    "recorded": 34725,
+    "floors": 37,
+    "guessed": 3277,
+    "sections": 7161,
+    "bridges": 78,
+    "trees": 90893,
+    "mappedTrees": 893
+  },
+  "relief": 2286,
+  "built": "2027-01-02",
+  "added": "2027-01-02",
+  "view": {
+    "at": [
+      37.751,
+      14.996
+    ],
+    "facing": 322,
+    "distance": 4200,
+    "rise": 0.5
+  },
+  "walk": {
+    "at": [
+      37.87915,
+      14.94845
+    ],
+    "facing": 84
+  },
+  "woods": [
+    {
+      "mix": {
+        "Pinus nigra": 0.62,
+        "Fagus sylvatica": 0.2,
+        "Betula pendula": 0.18
+      },
+      "above": 1100,
+      "source": "https://www.parks.it/parco.etna/Epar.php",
+      "checked": "2027-01-02"
+    },
+    {
+      "mix": {
+        "Quercus ilex": 0.45,
+        "Quercus pubescens": 0.55
+      },
+      "source": "https://www.parks.it/parco.etna/Epar.php",
+      "checked": "2027-01-02"
+    }
+  ],
+  "landmarks": [
+    {
+      "id": "n58999222",
+      "name": "Etna",
+      "names": {
+        "zh": "埃特纳火山",
+        "es": "Monte Etna",
+        "fr": "Etna",
+        "ja": "エトナ火山",
+        "de": "Ätna",
+        "pt": "Etna",
+        "it": "Etna",
+        "ko": "에트나산",
+        "hi": "एतना पर्वत",
+        "pl": "Etna",
+        "ru": "Этна",
+        "he": "אטנה",
+        "fi": "Etna",
+        "ar": "جبل إتنا",
+        "id": "Etna",
+        "tr": "Etna Yanardağı",
+        "vi": "Núi Etna",
+        "th": "เขาเอตนา"
+      }
+    },
+    {
+      "id": "w44177573",
+      "name": "Rifugio Sapienza",
+      "names": {
+        "fr": "Rifugio Giovannino Sapienza",
+        "ja": "リフージョ・サピエンツァ",
+        "de": "Rifugio Giovannino Sapienza",
+        "it": "Rifugio Sapienza"
+      }
+    },
+    {
+      "id": "w51994237",
+      "name": "Basilica di Santa Maria, Randazzo",
+      "names": {
+        "es": "Basílica Menor de Santa María Asunta",
+        "it": "Basilica minore di Santa Maria Assunta",
+        "id": "Basilika Maria Diangkat ke Surga, Randazzo"
+      }
+    },
+    {
+      "id": "w45009593",
+      "name": "Castello dei Nelson",
+      "names": {
+        "it": "Abbazia di Santa Maria di Maniace"
+      }
+    },
+    {
+      "id": "w102487261",
+      "name": "Chiesa Madre, Linguaglossa",
+      "names": {
+        "it": "Chiesa madre di Santa Maria delle Grazie"
+      }
+    }
+  ],
+  "wildGrass": false,
+  "private": [
+    "w52015698",
+    "w67614634",
+    "w99336892",
+    "w128364258",
+    "w128415942",
+    "w128527353",
+    "w128528068",
+    "w521635722",
+    "w572134432",
+    "w893775496",
+    "w297852510",
+    "w607708721",
+    "w306423899",
+    "w442658286",
+    "w363987225",
+    "w453777497",
+    "w608402545",
+    "w741706432",
+    "w596603621",
+    "w858897118",
+    "w1004037413",
+    "w1193442594",
+    "w1441821464",
+    "w1497053375",
+    "w1532339582",
+    "w1566293789",
+    "w944729921",
+    "w145456851",
+    "w976930782",
+    "w238139367"
+  ],
+  "sources": [
+    {
+      "name": "OpenStreetMap contributors",
+      "license": "ODbL-1.0",
+      "url": "https://www.openstreetmap.org/copyright",
+      "used": "Buildings, streets, water, parks"
+    },
+    {
+      "name": "Terrain Tiles (Mapzen, hosted by AWS)",
+      "license": "Various open licenses",
+      "url": "https://github.com/tilezen/joerd/blob/master/docs/attribution.md",
+      "used": "Ground heights"
+    },
+    {
+      "name": "Regione Siciliana, SITR: Carta Tecnica Regionale 1:10.000 (2012-2013), edited by OpenCities",
+      "license": "CC BY 4.0",
+      "url": "https://www.sitr.regione.sicilia.it/download/download-carta-tecnica-regionale-10000/ata1213-shape/",
+      "used": "Heights of the buildings that the towns' map leaves out"
+    },
+    {
+      "name": "Regione Siciliana, SITR: Carta Tecnica 1:2.000 (CART 2000), edited by OpenCities",
+      "license": "CC BY 4.0",
+      "url": "https://www.sitr.regione.sicilia.it/download/download-carta-tecnica-2000/cart2000-shape/",
+      "used": "Heights of buildings that the map has no height for, up to the gutter"
+    },
+    {
+      "name": "Contains modified Copernicus Sentinel data 2026",
+      "license": "Copernicus Sentinel data terms (free, full and open)",
+      "url": "https://sentinels.copernicus.eu/documents/247904/690755/Sentinel_Data_Legal_Notice",
+      "used": "Aerial photos"
+    }
+  ]
+}

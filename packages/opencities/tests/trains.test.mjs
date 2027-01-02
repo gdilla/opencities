@@ -72,6 +72,11 @@ test("trains run on the line's tracks in its color, and no two are ever in one p
     here.forEach((a, i) => here.slice(i + 1).forEach((b) => { if (a.track === b.track) assert.ok(a.front < b.front ? b.front - b.long > a.front : a.front - a.long > b.front, `two trains meet at ${t} s`); }));
   }
 });
+test("the railway around Etna has its own short trains, and others without wires keep a locomotive", () => {
+  const cars = (operator, route = "train") => Object.values(lay([way(1, { railway: "narrow_gauge", gauge: "950", electrified: "no" }, [[-1700, 0], [1700, 0]])], [line({ ref: "5", operator, route }, [1], [11])], [stop(11, 0)]).trains)[0].cars.length;
+  assert.deepEqual(["FCE", "Another"].map((o) => cars(o)), [2, 6]);
+  assert.equal(cars("FCE", "subway"), 6, "its metro in Catania isn't this railway");
+});
 test("a railway without a line on the map gets a train each way, for passengers where there is a station", () => {
   const track = [way(1, { railway: "rail" }, [[-1700, 0], [1700, 0]])], looks = (rails) => { assert.deepEqual(checkRails(rails), []); assert.equal(rails.trips.length, 2); return [...new Set(Object.values(rails.cars).map((c) => c.look))]; };
   assert.ok(looks(lay(track)).includes("wagon"));
