@@ -236,13 +236,15 @@ function terraces(d) {
   grounds(d); soften(d); shelter(d);
   const { s } = d, { up } = tools(d);
   for (const wall of [TERRACE_WALL, SITE_WALL]) {
-    const line = wall.map(([x, y]) => [x, y]), inner = beside(line, -0.6), strip = beside(line, -4.6), toe = beside(line, 0.5);
+    const line = wall.map(([x, y]) => [x, y]), inner = beside(line, -0.6), strip = beside(line, -6), toe = beside(line, 0.5);
     for (let i = 0; i + 1 < line.length; i++) {
       const [z0, z1] = [wall[i][2], wall[i + 1][2]], low = [0, 1].map((j) => min(ground(toe[i + j]), ground(line[i + j])) - 1.5), p = (l, j, z) => up(l[i + j], z);
       s.quad(RUBBLE, p(toe, 0, low[0]), p(toe, 1, low[1]), p(line, 1, z1 + 0.95), p(line, 0, z0 + 0.95));
       s.quad(RUBBLE, p(inner, 1, z1 - 0.3), p(inner, 0, z0 - 0.3), p(inner, 0, z0 + 0.95), p(inner, 1, z1 + 0.95));
       d.roof(PATH, [...line[i], z0 + 0.95], [...line[i + 1], z1 + 0.95], [...inner[i + 1], z1 + 0.95], [...inner[i], z0 + 0.95]);
-      d.roof(PATH, [...inner[i], z0 + 0.04], [...inner[i + 1], z1 + 0.04], [...strip[i + 1], max(z1 + 0.04, ground(strip[i + 1]) + 0.03)], [...strip[i], max(z0 + 0.04, ground(strip[i]) + 0.03)]);
+// The paving, in small pieces, because the ground behind the wall is kept low and rises to the terrace in steps.
+      const long = hypot(line[i + 1][0] - line[i][0], line[i + 1][1] - line[i][1]), n = Math.ceil(long / 1.2), rows = 6, spot = (u, v) => { const a = mix(inner[i][0], inner[i + 1][0], u), b = mix(inner[i][1], inner[i + 1][1], u), p = [mix(a, mix(strip[i][0], strip[i + 1][0], u), v), mix(b, mix(strip[i][1], strip[i + 1][1], u), v)]; return [...p, max(mix(z0, z1, u) + 0.04 - (v > 0.8 ? 0.3 : 0), ground(p) + (v > 0.95 ? -0.1 : 0.24))]; };
+      for (let a = 0; a < n; a++) for (let b = 0; b < rows; b++) d.roof(PATH, spot(a / n, b / rows), spot((a + 1) / n, b / rows), spot((a + 1) / n, (b + 1) / rows), spot(a / n, (b + 1) / rows));
     }
   }
 }
