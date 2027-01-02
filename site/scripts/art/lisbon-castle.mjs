@@ -309,13 +309,18 @@ function shelter(d) {
 
 const SOURCE = { source: "https://geo.dgterritorio.gov.pt/wms/ortos2025", license: "CC-BY-4.0", credit: "Direção-Geral do Território, Ortofotos 25 cm, Portugal Continental, 2025", by: "ee02217" };
 const ABOUT = "Drawn in code by site/scripts/art/lisbon-castle.mjs. Corners are read from the 2025 aerial photo and the ground from the 2024 laser scan, both by Direção-Geral do Território, and the long walls are OpenStreetMap's. Heights of towers, walls, walks and bridges come from the surface model of the same scan, half a meter per cell. Arrow slits, doors, colors and the number of battlements are estimated from openly licensed photos.";
+// The open arches that people can walk through: the castle's gate from the barbican, the door between its two courts and the arch that closes the moat. Each is an arch in one of the walls above: two corners, how far along, the wall's thickness, the arch's width and the height of its top above the sea.
+const gates = [[[1416, 800], [1413, 536], 0.68, 2.6, 1.8, 98.2], [[865, 900], [899, 756], 0.6, 2.4, 2.2, 100.6], [[1732, 434], [1640, 464], 0.5, 2.1, 3, 97.9]].map(([a, b, u, thick, width, top]) => {
+  const f = side(...pxs(a, b));
+  return { width, height: round((top - ZERO) * 10) / 10, ends: [1, -thick - 1].map((o) => f.plan(u * f.long, o)).map(([x, y]) => [AT[0] + y / 111320, AT[1] + x / (111320 * cos((AT[0] * PI) / 180))].map((v) => round(v * 1e6) / 1e6)) };
+});
 await landmark(castle, {
-  ...SOURCE, id: "castelo-de-sao-jorge", name: "Castelo de São Jorge", building: "r19072300", at: AT, zero: ZERO, turn: 0, hollow: true,
+  ...SOURCE, id: "castelo-de-sao-jorge", name: "Castelo de São Jorge", building: "r19072300", at: AT, zero: ZERO, turn: 0, hollow: true, gates,
   replaces: ["r19072289", "r19072290", "r19072291", "r19072297", "r19072299"], notes: ABOUT,
   parts: [
     { draw: lourenco, id: "torre-de-sao-lourenco", name: "Torre de São Lourenço", building: "w591833135", hollow: true, ...SOURCE },
     { draw: museum, id: "nucleo-museologico-do-castelo", name: "Núcleo Museológico do Castelo de São Jorge", building: "w168984058", hollow: true, ...SOURCE },
-    { draw: terraces, id: "castelo-de-sao-jorge-walls", name: "Castelo de São Jorge", building: "w83388539", hollow: true, open: true, ...SOURCE },
+    { draw: terraces, id: "castelo-de-sao-jorge-walls", name: "Castelo de São Jorge", building: "w83388539", hollow: true, gates, ...SOURCE },
   ],
 });
 // Walls that the models draw, so the map's own don't stand beside them. `npm run fences` reads the list.
