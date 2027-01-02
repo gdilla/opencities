@@ -56,7 +56,7 @@ Which roof is pitched clay tile and which is flat and gray comes from the nation
 
 ## Ground under Arroios and Penha de França
 
-`site/scripts/art/lisbon-ground.mjs` puts it on the map, from `lisbon-ground.json` beside it. The heights are the bare ground in the same [laser scan of 2024](https://dados.gov.pt/pt/datasets/dados-lidar-de-portugal-continental/) by the Direção-Geral do Território (CC BY 4.0), made smoother for the map's grid of 32 m. The heights of the two viaducts are from its surface model, between the trees and cars that hide them. The coarse heights of the rest of Lisbon are about 9 m higher on average there, because they include buildings. That broad difference stays, so the edges meet.
+`site/scripts/art/lisbon-ground.mjs` puts it on the map, from `lisbon-ground.json` beside it. The heights are the bare ground in the same [laser scan of 2024](https://dados.gov.pt/pt/datasets/dados-lidar-de-portugal-continental/) by the Direção-Geral do Território (CC BY 4.0), made smoother for the map's grid of 32 m. The heights of the two viaducts are from its surface model, between the trees and cars that hide them. Around the viaduct of Rua Pascoal de Melo the ground has a height every 2 m, and the street between the houses is from the surface model too, because the bare ground leaves it out. How wide the viaduct's sidewalks are is estimated from the same model, and its walls and railings are typical. The coarse heights of the rest of Lisbon are about 9 m higher on average there, because they include buildings. That broad difference stays, so the edges meet.
 
 ## Avenida Almirante Reis
 
