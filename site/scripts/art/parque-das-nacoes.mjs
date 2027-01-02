@@ -204,7 +204,7 @@ function vodafone(k) {
   }
   // The blank wall on the west, in large pale slabs, and the narrow block behind it.
   box(WALL, -0.25, 0.3, -0.3, 88.8, FOOT, 45.8, { base: false }); box(ROOF, 0.3, 5, 20, 68.5, 40.4, 40.9); banded([5, 20], [5, 68.5], TALL, 8);
-  { const w = k.wall(WALL, at(-0.26, 88.8), at(-0.26, -0.3), up(44), up(45.8)); w.done(); for (let z = TALL; z < 45; z += STEP / 2) w.block(ROOF, 0, w.long, up(z), up(z) + 0.05, 0.02); for (let u = 4.4; u < w.long; u += 4.45) w.block(ROOF, u, u + 0.05, up(TALL), up(45.8), 0.02); logo(k, w, 3.2, up(40), 3.6); }
+  { const w = k.wall(WALL, at(-0.26, 88.8), at(-0.26, -0.3), up(44), up(45.8)); w.done(); for (let z = TALL; z < 45; z += STEP / 2) w.block(ROOF, 0, w.long, up(z), up(z) + 0.05, 0.02); for (let u = 4.4; u < w.long; u += 4.45) w.block(ROOF, u, u + 0.05, up(TALL), up(45.8), 0.02); }
   // The block that joins the two over the garden, open underneath.
   box(DARK, 43, 60, 20, 68.5, 31, 33.6); box(PALE, 42.8, 60.2, 20, 68.5, 30.7, 31); box(ROOF, 43, 60, 7.3, 80.9, 40.6, 41.1);
   for (const [v0, v1] of [[7.3, 20], [68.5, 80.9]]) { box(PALE, 53.6, 59.9, v0, v1, LOW, 41.1); banded([60, v0], [60, v1], LOW, 3); }
@@ -237,20 +237,8 @@ function vodafone(k) {
   }
   // The wooden hexagons on the terrace. A 1 is only an outline.
   for (const [u, v, ring] of HEXES) { const six = (r) => gon(u, v, r, 6, 0).map(([a, b]) => at(a, b)); if (!ring) { k.prism("paint #8a6552", six(2.45), up(TALL), up(TALL) + 0.14); continue; } const o = six(2.45), i = six(1.75), z = up(TALL) + 0.14; o.forEach((p, j) => { const q = (j + 1) % 6; k.quad("paint #8a6552", [...p, z], [...o[q], z], [...i[q], z], [...i[j], z]); }); }
-  // The red gate to the street.
+  // The red gate to the street. The company's sign is left out, here and on the west wall, because it is a trademark.
   for (const [v0, v1] of [[40, 40.7], [47.9, 48.6]]) box(RED, 133.2, 136, v0, v1, FOOT, 8.9); box(RED, 133.2, 136, 40, 48.6, 7.9, 8.9);
-  { const w = k.wall(RED, at(136, 40), at(136, 48.6), up(7.9), up(8.9)); w.done(); logo(k, w, 2.7, up(8.1), 0.62, "paint #e3e4df", RED); }
-}
-/** The office's sign: a round mark and the name, `tall` meters high. `u` is where it starts on the wall. */
-function logo(k, w, u, z, tall, ink = "paint #d5141b", hole = "paint #e3e4df") {
-  const r = tall / 2, c = [u + r, z + r], n = 28, dot = (m, x, y, q, out) => { for (let i = 0; i < n; i++) { const [a, b] = [i, i + 1].map((j) => (j / n) * TAU); k.tri(m, w.p(x, y, out), w.p(x + q * cos(a), y + q * sin(a), out), w.p(x + q * cos(b), y + q * sin(b), out)); } };
-  dot(ink, ...c, r, 0.16); dot(hole, c[0], c[1] - r * 0.1, r * 0.5, 0.2);
-  k.tri(hole, w.p(c[0] - r * 0.48, c[1] + r * 0.05, 0.2), w.p(c[0] + r * 0.05, c[1] + r * 0.35, 0.2), w.p(c[0] + r * 0.4, c[1] + r * 0.82, 0.2));
-  // Each letter as strokes in a box one unit high, so it needs no font.
-  const arc = (x, a0, a1, m = 10) => Array.from({ length: m + 1 }, (_, i) => { const a = ((a0 + ((a1 - a0) * i) / m) * PI) / 180; return [x + 0.42 * cos(a), 0.42 + 0.42 * sin(a)]; }), o = [arc(0.42, 0, 360, 16)];
-  const LETTERS = { v: [0.84, [[[0, 0.84], [0.42, 0], [0.84, 0.84]]]], o: [0.84, o], d: [0.84, [...o, [[0.84, 0], [0.84, 1.3]]]], a: [0.84, [...o, [[0.84, 0], [0.84, 0.84]]]], f: [0.5, [[[0.2, 0], [0.2, 1.1], [0.32, 1.27], [0.52, 1.27]], [[0, 0.8], [0.48, 0.8]]]], n: [0.8, [[[0, 0], [0, 0.84]], [[0, 0.5], [0.15, 0.76], [0.42, 0.84], [0.68, 0.74], [0.8, 0.5], [0.8, 0]]]], e: [0.84, [[[0.02, 0.42], [0.82, 0.42]], arc(0.42, 0, 310, 14)]] };
-  const s = tall * 0.52; let x = u + tall * 1.3; const y = z + tall * 0.2;
-  for (const l of "vodafone") { const [wide, lines] = LETTERS[l]; for (const line of lines) for (let i = 0; i + 1 < line.length; i++) k.bar(ink, w.p(x + line[i][0] * s, y + line[i][1] * s, 0.1), w.p(x + line[i + 1][0] * s, y + line[i + 1][1] * s, 0.1), s * 0.2, 0.16); x += (wide + 0.28) * s; }
 }
 const HEXES = [[124.1, 67.7, 0], [124.3, 63.6, 1], [120.8, 60.1, 0], [124.5, 59.3, 0], [118.9, 55.5, 0], [123.1, 55.3, 1], [121.3, 50.1, 1], [124.8, 53.8, 0], [119.6, 45.3, 1], [124.0, 45.6, 1], [126.0, 40.8, 0], [124.2, 37.4, 0], [126.7, 34.7, 0], [119.2, 32.7, 1], [125.2, 32.5, 1], [122.0, 25.8, 0], [126.0, 25.2, 0]];
 const MODELS = [
