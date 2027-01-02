@@ -11,6 +11,11 @@ Before you add a place, or change how places are made, read [BUILDING.md](BUILDI
 
 Every change follows [six principles](CONTRIBUTING.md#our-six-principles): openness, working and breaking nothing, speed, staying true to the real place, simplicity and delight, in that order. When you have a question that no rule here answers, try them first. Ask the person you are helping, or the maintainers, only if it is still unclear.
 
+Two habits keep the map useful everywhere and easy to change:
+
+- **Think past your city.** Before you add something for one place, such as a kind of building, a plant or a street detail, ask whether other places could use it, now or later. If so, add it to the shared code or list, and let each place's own data decide where it shows. Keep what is unique, such as a landmark, in the place's own files.
+- **Build it once.** Look for what already does the job, and extend it instead of writing a second version. If two places need the same code or list, move it to where both can use it. A city's file in `builder/cities/` is different: start from a similar one, and keep only the settings that your city needs.
+
 [docs/vision.md](docs/vision.md) has the project's vision, mission and four priorities, which say where the effort goes first.
 
 Three rules come first:
@@ -20,6 +25,16 @@ Three rules come first:
 - **Never show a country.** A place is its city, and its state or province: "Boston, Massachusetts" or "Hong Kong". See "Name places without a country".
 
 **Two skills do the last part for you.** When the work is finished, follow `.agents/skills/submit-pr/SKILL.md`: it checks the work, opens the pull request and answers what comes back. A maintainer who wants to merge one follows `.agents/skills/land/SKILL.md`. A third, `.agents/skills/publish-now/SKILL.md`, is for a maintainer whose merged fix can't wait for the checks. In most agents they are `/submit-pr` and `/land`, and in Codex `$submit-pr` and `$land`. If yours has no skills, read the file and do what it says. Never push to `main` or merge in any other way than these pages describe. Claude Code's own `/ship` doesn't know our rules, so use `submit-pr` to open the pull request.
+
+## Be gentle on the computer
+
+One open city can take several gigabytes of memory, and other people and agents may be using the same computer. This holds for every agent and every browser, also one built into your app.
+
+- **Keep one map open at a time.** Use the same tab again instead of opening another, and never leave a second city open behind it.
+- **Close it when you have looked.** Once you have your answer or picture, close the tab or browser panel and stop the site, also when you will need them again later. Starting again is cheap. Leave them open only while your person is using them, and tell them what is still running.
+- **Before you wait, hand over or finish,** check that nothing of yours still runs: sites, browsers, watchers and scripts in the background, and those of agents you started.
+- **Close only what you started.** Stop a program by its process id, never by its name or port alone. If something else uses a lot of memory, tell your person.
+- **Run one heavy job at a time,** such as a build, the full tests, a place being built or a speed test. If the computer is short of memory, wait, or do work that only reads and writes files.
 
 ## If you are using OpenCities in another project
 
@@ -115,6 +130,7 @@ OpenCities takes no side on which country a place belongs to. The same rule hold
 | `npm run back -- 31 note.md` | No longer part of a review: we fix, test and merge ourselves, or reject clearly. It sends a pull request back to its author with that note. It asks for changes and adds the label `waiting-on-contributor`, so it leaves the approvals queue until they push or answer. Never only write a comment |
 | `npm run thank -- 31 32` | For whoever merged by hand: thank the contributors, with links to their work and their certificates. `npm run finish` does it by itself. `--show` only prints the words |
 | `npm run reports` | For maintainers: read what visitors reported as wrong, building by building. See [docs/reports.md](docs/reports.md) |
+| `bash site/scripts/mini/worker.sh preflight` | Repository writers: [lend this Mac for speed tests](.agents/skills/speed-worker/SKILL.md). New Macs stand by. Leave before you sleep. |
 | `npm run check` | Check every place. Add `-- places/us/chicago` for one |
 | `npm test` | Run the tests |
 
@@ -178,6 +194,7 @@ OpenCities takes no side on which country a place belongs to. The same rule hold
 | `site/src/lib/makers.ts` | Who built each place and whose 3D model each building has, for the city's panel and the building's page. It comes from `by` on each file and `maintainers` in `place.json`, so there is no list to edit |
 | `site/src/lib/merged.ts`, `site/scripts/merged.mjs` | Saves the list of merged pull requests and the files that their certificates need each time the site is built, so the contributors pages and the certificates never wait for GitHub. Only a pull request that merged after the last build is asked for, and its certificate says "ready soon" if GitHub refuses. An empty or broken list is never saved |
 | `site/src/lib/claims.ts` | Reads which places people are building now from the open issues and pull requests, for the search and the list of places |
+| `site/src/lib/pets.ts`, `site/src/app/api/pets` | Reads who has a pet where from the GitHub issues with the label `pet`, every 15 minutes, and checks that each stands beside its owner's own work. Nothing is kept in the repository. `packages/opencities/src/engine/explore/pets.ts` draws them, `pet-spots.ts` finds a free spot, and `pet-acts.ts` has the jokes. Their 3D models were made with AI, see `site/public/drive/pets/README.md`, and `site/scripts/art/pets.mjs` makes them light. See "Leave a pet" |
 | `site/src/lib/daily.ts` | The cities that the home page opens on, a different one each day and the same one for everybody, from midnight UTC. No deploy is needed for it: the page knows all of them and chooses by the date. Links to a place and "Closest to me" come first. Only add a city that is well within the limits for speed on a first visit, and whose first view people know |
 | `site/src/lib/find.ts`, `site/src/lib/results.ts`, `site/src/components/finds.ts`, `site/src/components/search.tsx` | The one search box. It stands in the map's top row in every view, also over the globe, and always says and finds the same, so never add a second one. It finds cities, the five landmarks of every place, and the buildings, streets and shops of the city on the screen, also with a typing mistake. Street names come from `road-facts.json`, or from `signs.json` where a place has only that. All of that happens in the browser. **Only an address, or what none of our lists has, goes out:** our server then asks Geoapify, where the site has a key for it. Never send what someone types anywhere else, because the privacy page promises that. `site/scripts/prepare.mjs` makes the lists: `shops.json` for each place and one `landmarks/<language>.json` for all of them. They load only once someone opens the search |
 | `site/src/i18n/` | Every word on the site, one file per language |
@@ -437,7 +454,7 @@ In California and around the Mediterranean, nobody mows the hills, and their gra
 
 - `rain` is the average rain of each month from January to December, in millimeters. `npm run check` allows only places with a dry summer: the driest summer month has under 40 mm, and under a third of the wettest winter month.
 - **The color comes from a year's rain, never from the aerial photo,** which mixes seasons. Up to 400 mm the grass is golden, and from 1,200 mm it is green.
-- It grows on `natural=grassland` from OpenStreetMap, and where ESA WorldCover sees grass on a slope. It leaves out lawns, golf courses, cemeteries, sports fields, gardens, parks and the surroundings of buildings. `"parks"` is an optional list of the map ids of parks whose hills nobody mows, such as `r8346137` for the Presidio, so they count too. If a lawn grows wild, map it on OpenStreetMap as `landuse=grass`.
+- It grows on `natural=grassland` from OpenStreetMap, and where ESA WorldCover sees grass on a slope. It leaves out lawns, golf courses, cemeteries, sports fields, gardens, parks and the surroundings of buildings. `"parks"` is an optional list of the map ids of parks whose hills nobody mows, such as `r8346137` for the Presidio, so they count too. Where such a park is also `natural=scrub`, grass grows between its bushes, which the satellites take for trees. If a lawn grows wild, map it on OpenStreetMap as `landuse=grass`.
 - Credit ESA WorldCover in `sources`, as `places/us/san-francisco` does.
 
 ## Piers and boats
@@ -512,6 +529,18 @@ Write `businesses/<name>.json`. `building` is optional and puts the tag on that 
   "by": "your-github-username"
 }
 ```
+
+## Leave a pet
+
+Everyone who built something in a city can have one pet there: a chicken, corgi, duck, frog, cat, turtle, pig or capybara. It tells people who roam there a little joke, with its owner's name over its head. **Nobody approves it, and it needs no pull request.** Once a building or a city is live, point your person to https://opencities.dev/pets, where they choose a pet and one of their own buildings. The page fills in a GitHub issue, and they press its button. When they come back to the page, it reads GitHub again (`site/src/app/api/pets/fresh`), and the pet moves in.
+
+- **One pet for each person in a city,** and at most ten in a city. A new choice moves it. Parks have none, because they have their own animals.
+- **Only beside what they built themselves.** Whoever added the city can put it where visitors arrive, and there it welcomes them.
+- **Never beside** a place of worship, a memorial, a cemetery, a hospital or a private home. The use and the names of a building decide that, in `explore/pet-rules.ts`. If one is missing there, add its word.
+- **A click within ten meters makes it talk.** It says one of ten lines from `pets.lines` in `site/src/i18n/`, and then tells its joke, if there is room for it.
+- **The pet's words are ours.** Nobody can write their own, so nobody has to check them.
+- **Never send the issue for your person without asking.** It is posted under their name.
+- A maintainer takes a pet away by closing its issue as "not planned" or as a duplicate.
 
 ## Add a plant
 
@@ -700,11 +729,11 @@ A change to walls, trees, cars or the ground is also seen from the street. Press
 
 ## Test in the browser
 
-**Always test the site in Claude in Chrome, never in a hidden browser,** so the person you are helping can watch and step in.
+**Always test the site in a browser window that the person you are helping can see, never in a hidden one,** so they can watch and step in.
 
-- Open the running site in a Chrome tab, then click, fly and take screenshots there. Test one page at a time, because several 3D maps at once overheat the computer.
+- Use what your agent has for this: a browser built into its app, or one it controls through an extension, such as Claude in Chrome. If it has none or it isn't connected, say so, and ask your person to connect it or to look for you.
+- Open the running site there, then click, fly and take screenshots. Keep one map open at a time, and close it and stop the site when you are done. See "Be gentle on the computer".
 - Don't write scripts that start a headless browser, with Playwright or anything else, to try out a change.
-- If Claude in Chrome isn't connected, say so and ask your person to connect it. With another coding agent, use a browser window that your person can see.
 - The project's own commands, such as `npm run speed` and `site/scripts/shots.mjs`, may still start their own browser, because they measure and take pictures the same way every time.
 
 ## Check what sits on the ground
@@ -727,7 +756,7 @@ See [Ground, photos and trees](BUILDING.md#ground-photos-and-trees) to tell a re
 For a place, `npm run ready -- us/portland` does steps 1 and 5 and tells you what is left. For shared code it can still add a "Load speed" table. That's a rough first look on your own computer, not the test in step 2. If it says "Not ready yet" only because of speed on a slow or busy computer, say so in the pull request and go on.
 
 1. Your branch has the newest `main`, because every pull request follows the newest rules. `npm run check`, `npm run neighbors` and `npm test` all pass.
-2. For shared code, **let GitHub's "Speed test needed?" decide whether to time the opening and where.** In those places the project's Mac mini compares the change with `main` and posts a comment. That doesn't check the limits. Until it does, a maintainer's agent also queues `npm run speed` on the mini, as a phone with a slow processor, including a first visit and memory use. Neither test is yours to run. **A shared change must stay within every limit. If a place is over one, fix that first.** With "No speed test needed", skip both unless [the change touches the check itself](docs/reviewing.md#3-speed). Anyone can still investigate a problem. Say why you need an extra run.
+2. For shared code, **let GitHub's "Speed test needed?" decide whether to time the opening and where.** In those places the project's Mac mini compares the change with `main` and posts a comment. That doesn't check the limits. Until it does, a maintainer's agent also queues `npm run speed` on the mini, as a phone with a slow processor, including a first visit and memory use. Neither test is yours to run. **A shared change must stay within every limit. If a place is over one, fix that first.** With "No speed test needed", skip both unless [the change touches the check itself](docs/reviewing.md#3-speed). A [verified waiver or joint test](docs/reviewing.md#3-speed) covers only the exact commits named, never a later push. Anyone can still investigate a problem. Say why you need an extra run.
 3. You looked at the result on the running site and compared it with your sources. You also reviewed the whole change yourself, as "Review it before anybody else does" in `.agents/skills/submit-pr/SKILL.md` says, and each mistake that you fixed in the code has a test.
 4. The person you are helping has seen it and agrees.
 5. The pull request has a picture and lists the sources. An app-level one says [which KPI it moves](CONTRIBUTING.md#what-happens-to-your-pull-request).
