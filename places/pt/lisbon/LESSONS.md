@@ -20,4 +20,4 @@
 - **Lay streets 7 cm and sidewalks 21 cm over the ground,** so the map's own don't show through. In the park the paving comes down to 8 cm, or people would sink in.
 - **Worn grass needs many small steps of color.** Three looked like camouflage, and seven look like a lawn.
 - **Guessed heights were up to 30 m off** for the houses along the Alameda. The laser scan is better.
-- Run it after `lisbon-fonte-ground.mjs` and after any command that guesses heights again.
+- Run it after `lisbon-fonte-ground.mjs` and after any command that guesses heights again, and then `lisbon-alameda-roofs.mjs`.
