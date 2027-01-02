@@ -45,7 +45,8 @@ export function times(said) {
   if (!all.every((t) => /^([01]\d|2[0-3]):[0-5]\d$/.test(t))) throw new Error(`RELEASE_TIMES is "${said}", and should look like 07:00,19:00`);
   return all;
 }
-const clock = new Intl.DateTimeFormat("en-GB", { timeZone: "America/New_York", hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
+/** The time of day in New York, such as 07:00. */
+export const clock = new Intl.DateTimeFormat("en-GB", { timeZone: "America/New_York", hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
 /** The first of those times after `release` last moved. When GitHub's list doesn't say yet when that was, it is the next one from now. */
 export function dueNext(moves, tip, at, now = Date.now()) {
   const last = lastMove(moves, tip) ?? now;

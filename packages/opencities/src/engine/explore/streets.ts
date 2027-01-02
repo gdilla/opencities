@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { curvesOf } from "./bends.ts";
 import { pairs } from "../facades.ts";
 import type { Place } from "../data.ts";
 import type { Ground } from "../hills.ts";
@@ -18,6 +19,7 @@ import type { Lights } from "../neon.ts";
 import type { VehicleSpot } from "../lanes.ts";
 import { type Marks, markUniforms, PLAIN } from "../road-marks.ts";
 import { streetFragment, streetVertex, type StreetLook } from "../shaders.ts";
+import { marksGlints } from "../glint-shader.ts";
 import { darkens } from "../tunnel-light.ts";
 
 type Road = [width: number, ...line: number[]];
@@ -99,8 +101,10 @@ export function streetsOf(scene: THREE.Scene, roads: Road[], green: number[][], 
   const tone = (hex?: string) => { const n = parseInt(hex?.slice(1) ?? "0", 16); return new THREE.Vector4((n >> 16) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255, hex ? 1 : 0); };
   const own = style?.curb || style?.median ? { uCurb: { value: tone(style.curb) }, uMedian: { value: tone(style.median) } } : null;
   const mesh = (order: number, walk: number) => {
-    const m = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.ShaderMaterial({ defines: { ...skin.defines, ...darkens(skin.uniforms), ...(small && { SMALL: 1 }), ...(concrete && { CONCRETE: 1 }), ...(own && walk === 1 && { LOCAL_STREET: 1 }), ...(chips && walk === 0 && { LOCAL_PAVING: 1 }) }, vertexShader: streetVertex, fragmentShader: streetFragment, uniforms: { ...skin.uniforms, ...mirror.uniforms, ...painted, ...stones, ...(own && walk === 1 && own), uWalk: { value: walk } }, side: THREE.DoubleSide, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: walk===1?0:-2, polygonOffsetUnits: -8, ...(walk === 1 ? UNOPENED : UNPAVED) }));
+    const m = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.ShaderMaterial({ defines: { ...skin.defines, ...darkens(skin.uniforms), ...(small && { SMALL: 1 }), ...(concrete && { CONCRETE: 1 }), ...(own && walk === 1 && { LOCAL_STREET: 1 }), ...(chips && walk === 0 && { LOCAL_PAVING: 1 }) }, vertexShader: streetVertex, fragmentShader: streetFragment, uniforms: { ...skin.uniforms, ...mirror.uniforms, ...painted, ...stones, ...(own && walk === 1 && own), uWalk: { value: walk } }, side: THREE.DoubleSide, transparent: true, depthWrite: false, ...(skin.defines.GLINT_PLATE && { blending: THREE.NoBlending }), polygonOffset: true, polygonOffsetFactor: walk===1?0:-2, polygonOffsetUnits: -8, ...(walk === 1 ? UNOPENED : UNPAVED) }));
     if (chips && walk === 0) m.material.uniforms.uAggregate = { value: chips };
+    // Without blending, a glint's alpha reaches the canvas.
+    if (skin.defines.GLINTS && !skin.defines.GLINT_PLATE) marksGlints(m.material, skin.uniforms.uGlintPlate, (on) => { m.material.blending = on ? THREE.NoBlending : THREE.NormalBlending; });
     m.renderOrder = order; m.frustumCulled = false;
     scene.add(m);
     return m;
@@ -321,16 +325,20 @@ export function streetsOf(scene: THREE.Scene, roads: Road[], green: number[][], 
         const line = pairs(flat);
         const meets: [at: number, half: number, stop: number][] = [], points: { p: THREE.Vector2; side: THREE.Vector2; s: number; lie?: ReturnType<typeof lieOf> }[] = [];
         let s = 0;
+        // A piece with an opening for a side street stays straight, because the rounded corners there are laid along it.
+        const curves = curvesOf(line, STEP, (from, to) => Boolean(holes?.some((h) => h.lo < to && h.hi > from)));
         line.forEach((p, i) => {
           const a = layer === 1 && arms.get(key(flat[i * 2], flat[i * 2 + 1]));
           if (a && a.n > 2 && a.half >= 3 && !country) meets.push([s, a.half, a.signals ? 2 : w / 2 < a.half ? 1 : 0]);
           const next = line[i + 1], prev = line[i - 1], j = next ? i + 1 : i - 1, on = layer === 1 && !(next && prev) && line.length > 1 ? throughAt([flat[i * 2], flat[i * 2 + 1]], [flat[j * 2], flat[j * 2 + 1]], a || undefined) : undefined, d = on ? (next ? on : on.negate()) : (next ?? p).clone().sub(prev ?? p), one = next ? next.clone().sub(p) : p.clone().sub(prev);
           // Corners are widened, so a bend keeps its width.
           const turn = Math.max(0.5, Math.abs(d.clone().normalize().dot(one.clone().normalize()))), side = new THREE.Vector2(-d.y, d.x).normalize().divideScalar(turn);
-          points.push({ p, side, s });
+          points.push({ p, side: curves[i - 1] && curves[i] ? curves[i]!(0).side : side, s });
           if (!next) return;
-          const long = one.length(), n = Math.floor(long / STEP), square = new THREE.Vector2(-one.y, one.x).normalize();
-          for (let k = 1; k <= n; k++) { const t = (k * STEP) / long; if (t < 0.98) points.push({ p: p.clone().lerp(next, t), side: square, s: s + k * STEP }); }
+          const long = one.length(), n = Math.floor(long / STEP), square = new THREE.Vector2(-one.y, one.x).normalize(), curve = curves[i];
+          // Along a bend, `s` still counts the straight way, because junctions and openings are measured that way.
+          if (curve) for (let k = 1; k < curve.pieces; k++) points.push({ ...curve(k / curve.pieces), s: s + (long * k) / curve.pieces });
+          else for (let k = 1; k <= n; k++) { const t = (k * STEP) / long; if (t < 0.98) points.push({ p: p.clone().lerp(next, t), side: square, s: s + k * STEP }); }
           s += long;
         });
         if(meets.length||holes){
@@ -619,9 +627,11 @@ export function streetsOf(scene: THREE.Scene, roads: Road[], green: number[][], 
       beds.geometry = bedGeometry(all, top, ground);
       beds.visible = all.length > 0;
     },
-    /** Whether the streets mirror lights now: only after dark in the rain, and never on a phone. */
+    /** Whether wet streets mirror lights after dark. Never on a phone. */
     shiny() {
-      const is = !small && skin.uniforms.uNight.value >= 0.05 && skin.uniforms.uRain.value * (1 - skin.uniforms.uSnow.value) >= 0.01;
+      const rain = skin.uniforms.uRain.value;
+      const wet = skin.defines.GLINTS && !skin.defines.GLINT_PLATE ? Math.max(rain, skin.uniforms.uRoadWet.value) : rain;
+      const is = !small && skin.uniforms.uNight.value >= 0.05 && wet * (1 - skin.uniforms.uSnow.value) >= 0.01;
       if (!is) mirror.dark();
       return is;
     },
