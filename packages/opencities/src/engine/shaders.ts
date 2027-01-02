@@ -2419,11 +2419,14 @@ export const streetFragment = /* glsl */ `
     #ifdef GLINTS
     float spark = 0.0;
     if (rain > 0.01) c = mirror(c, water, across, along, half_, spark);
-    #ifdef GLINT_PLATE
-    // Only the demo uses alpha to expose a backing layer, so it dithers the far edge.
-    if (fade > 0.0 && hash(gl_FragCoord.xy) < fade) discard;
-    fade = 0.0;
+    // With the bright layer behind the map, streets are drawn without blending, so alpha can carry a glint. So the far edge is thinned out instead of faded.
+    #ifndef GLINT_PLATE
+    if (uGlintPlate > 0.5)
     #endif
+    {
+      if (fade > 0.0 && hash(gl_FragCoord.xy) < fade) discard;
+      fade = 0.0;
+    }
     gl_FragColor = glintColor(vec4(haze(c, vDist, vPos), 1.0 - fade), spark * uGlints.y);
     #else
     if (rain > 0.01) c = mirror(c, water, across, along, half_);

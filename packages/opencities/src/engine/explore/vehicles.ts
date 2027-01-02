@@ -4,7 +4,7 @@ import { KINDS, type Kind } from "../fleet-kinds.ts";
 import type { VehicleSpot } from "../lanes.ts";
 import type { buildLight } from "../light.ts";
 import { fog } from "../shaders.ts";
-import { glints } from "../glint-shader.ts";
+import { glints, marksGlints } from "../glint-shader.ts";
 import { darkens, tunneled } from "../tunnel-light.ts";
 
 type Light = ReturnType<typeof buildLight>["uniforms"];
@@ -144,7 +144,7 @@ function shadowOf(light: Light, far: THREE.IUniform<number>, count: number) {
 }
 
 /** The glow around the lamps after dark: a soft disc for each of the four, which grows when the lamp points at whoever looks. */
-function glowOf(light: Light, far: THREE.IUniform<number>, storm: THREE.IUniform<number>, count: number, end: number, plate: boolean) {
+function glowOf(light: Light, far: THREE.IUniform<number>, storm: THREE.IUniform<number>, count: number, end: number, glinting: boolean) {
   // Each corner knows its place on the disc, its side of the car, and front or back.
   const corners: number[] = [], index: number[] = [];
   for (const back of [0, 1]) for (const side of [-1, 1]) {
@@ -158,8 +158,8 @@ function glowOf(light: Light, far: THREE.IUniform<number>, storm: THREE.IUniform
   for (const name of ["head", "tail"]) g.setAttribute(name, new THREE.InstancedBufferAttribute(new Float32Array(count * 4), 4).setUsage(THREE.DynamicDrawUsage));
   const material = new THREE.ShaderMaterial({
     defines: darkens(light), uniforms: { ...light, uFar: far, uStorm: storm, uEnd: { value: end } }, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
-    // The demo's halo adds light without covering the headlight's cutout.
-    ...(plate && { blending: THREE.CustomBlending, blendSrc: THREE.SrcAlphaFactor, blendDst: THREE.OneFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor }),
+    // The halo adds light as before, but leaves the alpha of a headlight that opens onto the bright layer behind the map, see glint-shader.ts.
+    ...(glinting && { blending: THREE.CustomBlending, blendSrc: THREE.SrcAlphaFactor, blendDst: THREE.OneFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor }),
     vertexShader: /* glsl */ `
       ${colors} ${tunneled}
       attribute vec4 corner, head, tail;
@@ -355,6 +355,7 @@ export async function vehiclesOf(scene: THREE.Scene, traffic: THREE.InstancedMes
       const uniforms = { ...light, uFar: far, uStorm: storm, uLamps: { value: lamps }, uHalf: { value: half }, uSize: { value: new THREE.Vector3(across, along, along) } };
       // The mark keeps the shadows of trees and buildings off the cars. On hills those shadows hang half a meter above the road.
       const material = new THREE.ShaderMaterial({ defines: { ...darkens(light), ...glints }, uniforms, vertexShader: vertex, fragmentShader: fragment, stencilWrite: true, stencilRef: 1, stencilZPass: THREE.ReplaceStencilOp });
+      if (glints.GLINTS && !glints.GLINT_PLATE) marksGlints(material, light.uGlintPlate);
       materials.push(material);
       for (let level = 0; level < 3; level++) {
         const base = shapes[level], g = new THREE.BufferGeometry().setIndex(base.index);
@@ -368,7 +369,7 @@ export async function vehiclesOf(scene: THREE.Scene, traffic: THREE.InstancedMes
     }
   } catch (error) { dispose(); throw error; }
   const shadow = shadowOf(light, far, count);
-  const end = small ? 186 : 266, glow = glowOf(light, far, storm, count, end, glints.GLINT_PLATE === 1), beam = beamOf(light, far, count), flat = [shadow, glow, beam];
+  const end = small ? 186 : 266, glow = glowOf(light, far, storm, count, end, glints.GLINTS === 1), beam = beamOf(light, far, count), flat = [shadow, glow, beam];
   for (const m of flat) { meshes.push(m); own.push(m.geometry); materials.push(m.material); }
   // Where the lamps are on each kind, in meters: head, then tail.
   const lamps = KINDS.map(({ body, across, along, long }) => { const { x, y, z, w } = file.models.get(body)!.lamps; return [x * across, y * along, long - 0.14, z * across, w * along, 0.06 - long]; });

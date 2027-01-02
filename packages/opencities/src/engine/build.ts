@@ -42,6 +42,7 @@ import { type Beyond, buildBeyond, buildHills, type Deck, type DeckPaths, decksO
 import { MEADOW, wildColor } from "./garden-kinds.mjs";
 import { sandOnIslands } from "./islets.ts";
 import { BOX, fallBox, floorOf, MELT, snowLine, streetWetness } from "./weather.ts";
+import { KEEPS_GLINTS, marksGlints } from "./glint-shader.ts";
 import { buildingFragment, buildingVertex, carFragment, carVertex, FACADE, fallFragment, fallVertex, flatFragment, flatVertex, LIGHT, lightFragment, lightVertex, type Look, shadowFragment, shadowVertex, skyFragment, skyVertex } from "./shaders.ts";
 
 /** Bare soil, young crops, lush ones, and tall grass, whose stems `explore/meadow.ts` draws close by. */
@@ -305,7 +306,7 @@ export async function buildCity(data: SceneData, look: Look, extras: Extras & { 
   const sun = { ...light.uniforms, uFar, uSnow: snow, uStorm: storm, uRain: falling, uBloom: bloom, ...(extras.christmas && { uFestive: merry, uTime: time, uMiddle: { value: new THREE.Vector3(0, 0, 0) } }) };
   // The stencil lets each patch of ground darken only once, however many shadows cross it.
   const makeShadow = (vertexShader: string, geometry: THREE.BufferGeometry, uGrown = { value: 1 }) => {
-    const shadow = new THREE.Mesh(geometry, new THREE.ShaderMaterial({ vertexShader, fragmentShader: shadowFragment, uniforms: { ...light.uniforms, uStorm: storm, uFar, uGrown }, transparent: true, depthWrite: false, side: THREE.DoubleSide, stencilWrite: true, stencilRef: 1, stencilFuncMask: 1, stencilFunc: THREE.NotEqualStencilFunc, stencilZPass: THREE.ReplaceStencilOp }));
+    const shadow = new THREE.Mesh(geometry, new THREE.ShaderMaterial({ vertexShader, fragmentShader: shadowFragment, uniforms: { ...light.uniforms, uStorm: storm, uFar, uGrown }, transparent: true, depthWrite: false, side: THREE.DoubleSide, stencilWrite: true, stencilRef: 1, stencilFuncMask: 1, stencilWriteMask: KEEPS_GLINTS, stencilFunc: THREE.NotEqualStencilFunc, stencilZPass: THREE.ReplaceStencilOp }));
     shadow.renderOrder = 6;
     return shadow;
   };
@@ -371,8 +372,8 @@ export async function buildCity(data: SceneData, look: Look, extras: Extras & { 
   const shore = coastal ? flat(flatGeometry(data.land.map(pairs)), look.ground, 0) : null;
   // The land comes first and marks its place, so the waves are never worked out under it. Shadows and cars count with 1.
   if (shore) {
-    Object.assign(shore, { stencilWrite: true, stencilRef: 2, stencilZPass: THREE.ReplaceStencilOp });
-    Object.assign(sea, { stencilWrite: true, stencilRef: 2, stencilFunc: THREE.NotEqualStencilFunc });
+    Object.assign(shore, { stencilWrite: true, stencilRef: 2, stencilWriteMask: KEEPS_GLINTS, stencilZPass: THREE.ReplaceStencilOp });
+    Object.assign(sea, { stencilWrite: true, stencilRef: 2, stencilFuncMask: KEEPS_GLINTS, stencilFunc: THREE.NotEqualStencilFunc });
   }
   await rest();
   let hills: ReturnType<typeof buildHills> | null = null;
@@ -436,6 +437,7 @@ export async function buildCity(data: SceneData, look: Look, extras: Extras & { 
     });
     // Plain blocks have no paint buffer. Zero alpha means no recorded color.
     if (!PAINT) Object.assign(material.defaultAttributeValues, { aPaint: [0, 0, 0, 0] });
+    if (glints.GLINTS && !glints.GLINT_PLATE && show.value === 1) marksGlints(material, light.uniforms.uGlintPlate);
     return material;
   };
   const skins = new Map<string, THREE.ShaderMaterial>(), paintFor = (defines: Defines) => { const key = Object.keys(defines).join(), p = skins.get(key) ?? paintOf(defines); skins.set(key, p); return p; };
