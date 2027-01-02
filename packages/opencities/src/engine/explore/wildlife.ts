@@ -77,7 +77,7 @@ function many(scene: THREE.Scene, geometry: THREE.BufferGeometry, material: THRE
 }
 
 /** Birds and squirrels around someone who roams. Each visitor sees their own, so nothing is sent to anybody. `small` is for phones. */
-export function wildlifeOf(scene: THREE.Scene, world: Pick<World, "ground" | "floor" | "push" | "bridge" | "brim">, roads: Pick<Roads, "edge">, things: Things, uniforms: Record<string, THREE.IUniform>, land: Land, small: boolean, animals: Animals, grass?: Grass, /** How high the blades of a lawn stand over a spot. */ turf: (x: number, z: number) => number = () => 0, /** Where the place is, and the time of the year that the visitor chose, as "03-22". Null or "" is today. Birds that fly south are away in winter. */ calendar?: { where?: Where; day: () => string | null }, wires?: Wires) {
+export function wildlifeOf(scene: THREE.Scene, world: Pick<World, "ground" | "floor" | "push" | "bridge" | "brim" | "near">, roads: Pick<Roads, "edge">, things: Things, uniforms: Record<string, THREE.IUniform>, land: Land, small: boolean, animals: Animals, grass?: Grass, /** How high the blades of a lawn stand over a spot. */ turf: (x: number, z: number) => number = () => 0, /** Where the place is, and the time of the year that the visitor chose, as "03-22". Null or "" is today. Birds that fly south are away in winter. */ calendar?: { where?: Where; day: () => string | null }, wires?: Wires) {
   const seats = seatsOf(world, roads, things, land, grass, wires), materials: THREE.Material[] = [], own = <T extends THREE.Material>(m: T) => { materials.push(m); return m; };
   let read = false, built = false;
 
@@ -85,8 +85,8 @@ export function wildlifeOf(scene: THREE.Scene, world: Pick<World, "ground" | "fl
   const stays = staysOf(calendar?.where), today = () => birdDay(calendar?.day());
   let day = stays.size ? today() : "";
   const map = land as HabitatMap;
-  const builtScore = builtUpOf(map.buildings ?? []);
-  const habitatAt = habitatReader({ land: map, builtUp: builtScore, treesNear: (x, z, far) => things.treesNear(x, z, far), ground: (x, z) => world.ground(x, z) });
+  const builtAt = builtUpOf((x, z, r) => world.near(x, z, r));
+  const habitatAt = habitatReader({ land: map, builtUp: (x, z) => builtAt(x, z).built, treesNear: (x, z, far) => things.treesNear(x, z, far), ground: (x, z) => world.ground(x, z) });
   let habitat: Habitat = "park", habitatX = Infinity, habitatZ = Infinity;
   const habitatHere = () => {
     if (Math.hypot(me.x - habitatX, me.z - habitatZ) > 24) { habitat = habitatAt(me.x, me.z); habitatX = me.x; habitatZ = me.z; }
@@ -98,8 +98,8 @@ export function wildlifeOf(scene: THREE.Scene, world: Pick<World, "ground" | "fl
   let lists = listed();
   /** Birds that gather where people see them, and birds of the water. Without these, small birds high in the trees would take most of the turns. */
   const some = (which: (h: Habit) => boolean) => lists.map(({ land }) => land.filter(([id]) => which(birds.find((b) => b.id === id)!.habit)));
-  const sorted = () => [some(({ many: [least, most], seats: { ground = 0, lawn = 0, tree = 0 } }) => most > 2 && ground + lawn > tree && least > 0), some(({ seats: { water = 0, shore = 0 } }) => water + shore > 4)] as const;
-  let [crowds, swimmers] = sorted();
+  const afloat = () => some(({ seats: { water = 0, shore = 0 } }) => water + shore > 4);
+  let swimmers = afloat();
   const wetNear = () => Array.from({ length: 10 }, (_, i) => seats.wet(me.x + Math.sin(i * 2.4) * (15 + i * 7), me.z + Math.cos(i * 2.4) * (15 + i * 7))).some(Boolean);
 
   type Row = { measures: Measures; paint: THREE.Material; far: ReturnType<typeof many>; near?: ReturnType<typeof many> };
@@ -522,7 +522,7 @@ export function wildlifeOf(scene: THREE.Scene, world: Pick<World, "ground" | "fl
   /** Follows the time of the year: birds that have flown south leave as soon as nobody sees them. */
   const season = () => {
     const now = today();
-    if (now !== day) { day = now; lists = listed(); [crowds, swimmers] = sorted(); }
+    if (now !== day) { day = now; lists = listed(); swimmers = afloat(); }
     for (const l of flocks) if (l.on && away(stays, l.id, day) && !l.birds.some((b) => inView(b.x, b.y, b.z, 1))) { l.on = false; l.birds = []; l.wait = 1; }
   };
   let idle = false;

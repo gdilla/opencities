@@ -5,7 +5,6 @@ import type { Land } from "./bird-seats.ts";
 export type Habitat = "town" | "park" | "grass" | "forest" | "water" | "farm";
 
 export type HabitatMap = Land & {
-  buildings?: readonly import("./built-up.ts").Building[];
   /** Plots of farmland: 0 bare soil, 1 young crops, 2 lush crops, 3 tall grass. */
   fields?: readonly (readonly [number, ...number[]])[];
 };

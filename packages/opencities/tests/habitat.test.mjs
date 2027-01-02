@@ -5,6 +5,8 @@ import { project } from "../src/builder/geo.mjs";
 import { chooseFlock, waterBird, weigh } from "../src/engine/explore/bird-choice.ts";
 import { LOOKS } from "../src/engine/explore/bird-looks.ts";
 import { builtUpOf } from "../src/engine/explore/built-up.ts";
+import { solidsOf } from "../src/engine/pick.ts";
+import { worldOf } from "../src/engine/explore/collide.ts";
 import { habitatReader } from "../src/engine/explore/habitat.ts";
 import { animalsOf } from "../src/engine/explore/wildlife.ts";
 import PLACES from "../src/engine/explore/wildlife-places.json" with { type: "json" };
@@ -21,9 +23,11 @@ function treesOf(place) {
   for (let i = 0; i < list.length; i += 3) trees.push({ x: list[i] / 2, z: -list[i + 1] / 2 });
   return trees;
 }
+/** The walls that people bump into, which the running site keeps for the squares it has loaded. */
+const nearIn = (scene) => { const flat = () => 0; return worldOf(solidsOf(scene, flat, true), flat, []).near; };
 function lookOf(place) {
   const land = sceneOf(place), trees = treesOf(place);
-  const builtUp = builtUpOf(land.buildings);
+  const builtAt = builtUpOf(nearIn(land)), builtUp = (x, z) => builtAt(x, z).built;
   const habitat = habitatReader({
     land,
     builtUp,
@@ -47,13 +51,21 @@ function landBirds(place, night) {
 
 test("built-up is near 0 away from buildings and high in a block of them", () => {
   // Rings are half meters, as in scene.json. These three blocks cover the middle of the sample.
-  const block = builtUpOf([
+  const block = builtUpOf(nearIn({ buildings: [
     ["a", 12, -80, -80, 80, -80, 80, 80, -80, 80],
     ["b", 12, 100, -80, 220, -80, 220, 80, 100, 80],
     ["c", 12, -80, 100, 80, 100, 80, 220, -80, 220],
-  ]);
-  assert.ok(block(0, 0) > 0.45, `downtown ${block(0, 0)}`);
-  assert.equal(block(400, 400), 0);
+  ] }));
+  assert.ok(block(0, 0).built > 0.45, `downtown ${block(0, 0).built}`);
+  assert.deepEqual(block(400, 400), { built: 0, floors: 0 });
+});
+
+test("a tower drawn in pieces counts its floors once", () => {
+  const ring = (w) => [-w, -w, w, -w, w, w, -w, w], part = (base, top) => [top, base, 0, 0, 0, 0, 0, 0, 1, "t", ...ring(100)];
+  const whole = builtUpOf(nearIn({ buildings: [["t", 140, ...ring(100)]] }))(0, 0, 40).floors;
+  const pieces = builtUpOf(nearIn({ buildings: [], parts: [part(0, 60), part(60, 140)] }))(0, 0, 40).floors;
+  assert.ok(Math.abs(whole - 20) < 0.5, `70 m is about 20 floors, not ${whole}`);
+  assert.ok(Math.abs(pieces - whole) < 0.5, `${pieces} floors in pieces, ${whole} whole`);
 });
 
 test("Laie hills, Laie town, Waikiki, a temperate forest and a big downtown get different habitats", () => {

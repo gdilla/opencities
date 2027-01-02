@@ -1,75 +1,51 @@
-/** Scene rings are half meters east and north. Explore uses meters east and south. */
-type Ring = readonly number[];
-export type Building = readonly [string | 0, number, ...number[]];
+import type { Solid } from "../pick.ts";
 
-const CELL = 48;
-const key = (i: number, j: number) => i * 65536 + j;
-const cell = (v: number) => Math.floor(v / CELL);
+/** What stands on the map: an outline with north up, its box in the scene, and its height in meters. */
+export type Standing = Pick<Solid, "ring" | "box" | "low" | "high">;
+/** Everything that stands within some meters of a spot. The walls that people bump into answer this, so nothing reads the city a second time. */
+export type Near = (x: number, z: number, r: number) => readonly Standing[];
 
-function ringOf(building: Building): Ring {
-  return building.slice(2) as number[];
-}
+/** A street is part of a dense block, so a spot this many meters from a wall counts as built. */
+const STREET = 6;
+/** Meters from one floor to the next, with its ceiling. */
+const STOREY = 3.5;
 
-function inside(x: number, z: number, ring: Ring) {
-  const u = x * 2, v = -z * 2;
-  let hit = false;
-  for (let i = 0, j = ring.length - 2; i < ring.length; j = i, i += 2) {
-    const yi = ring[i + 1], yj = ring[j + 1];
-    if (yi > v !== yj > v && u < ring[i] + ((ring[j] - ring[i]) * (v - yi)) / (yj - yi)) hit = !hit;
+/** Distance in meters from a spot to a building's outline, or 0 inside it. */
+function gap(x: number, z: number, { ring }: Standing) {
+  let hit = false, best = Infinity;
+  for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+    const a = ring[i], b = ring[j], y = -z, dx = b.x - a.x, dy = b.y - a.y, span = dx * dx + dy * dy;
+    if (a.y > y !== b.y > y && x < a.x + (dx * (y - a.y)) / dy) hit = !hit;
+    const t = span ? Math.max(0, Math.min(1, ((x - a.x) * dx + (y - a.y) * dy) / span)) : 0;
+    best = Math.min(best, (x - a.x - dx * t) ** 2 + (y - a.y - dy * t) ** 2);
   }
-  return hit;
-}
-
-/** Distance in meters from a spot to a building outline, or 0 inside it. */
-function gap(x: number, z: number, ring: Ring) {
-  if (inside(x, z, ring)) return 0;
-  let best = Infinity;
-  for (let i = 0, j = ring.length - 2; i < ring.length; j = i, i += 2) {
-    const ax = ring[j] / 2, az = -ring[j + 1] / 2, bx = ring[i] / 2, bz = -ring[i + 1] / 2;
-    const dx = bx - ax, dz = bz - az, span = dx * dx + dz * dz;
-    const t = span ? Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / span)) : 0;
-    best = Math.min(best, Math.hypot(x - (ax + dx * t), z - (az + dz * t)));
-  }
-  return best;
+  return hit ? 0 : Math.sqrt(best);
 }
 
 /**
- * How built-up the map is, from building outlines already loaded.
- * `builtUp(x, z)` is 0 in open country and 1 in a dense block of buildings.
- * A later change can use the same score for how many people walk a street.
+ * How built-up the map is around a spot. `built` is 0 in open country and 1 in a dense block.
+ * `floors` is the floor space over the ground it stands on: about 0.2 among houses and 3 or more downtown.
+ * It looks at evenly spread points, so a tower drawn in many pieces counts once.
  */
-export function builtUpOf(buildings: readonly Building[] = []) {
-  const cells = new Map<number, Ring[]>();
-  for (const building of buildings) {
-    const ring = ringOf(building);
-    if (ring.length < 6) continue;
-    let x0 = Infinity, z0 = Infinity, x1 = -Infinity, z1 = -Infinity;
-    for (let i = 0; i < ring.length; i += 2) {
-      const x = ring[i] / 2, z = -ring[i + 1] / 2;
-      if (x < x0) x0 = x; if (x > x1) x1 = x; if (z < z0) z0 = z; if (z > z1) z1 = z;
-    }
-    for (let i = cell(x0 - 12); i <= cell(x1 + 12); i++) for (let j = cell(z0 - 12); j <= cell(z1 + 12); j++) {
-      const k = key(i, j), list = cells.get(k);
-      if (list) list.push(ring); else cells.set(k, [ring]);
-    }
-  }
-  const near = (x: number, z: number) => cells.get(key(cell(x), cell(z))) ?? [];
-  const covered = (x: number, z: number, room: number) => near(x, z).some((ring) => gap(x, z, ring) <= room);
-
-  return (x: number, z: number, reach = 72) => {
-    if (!buildings.length) return 0;
-    let built = 0, samples = 0;
-    const step = reach / 3;
-    for (let dx = -reach; dx <= reach; dx += step) for (let dz = -reach; dz <= reach; dz += step) {
-      if (dx * dx + dz * dz > reach * reach) continue;
+export function builtUpOf(near: Near) {
+  return (x: number, z: number, reach = 72, step = reach / 3) => {
+    const around = near(x, z, reach + STREET);
+    if (!around.length) return { built: 0, floors: 0 };
+    let built = 0, floors = 0, samples = 0;
+    for (let px = x - reach; px <= x + reach; px += step) for (let pz = z - reach; pz <= z + reach; pz += step) {
+      if ((px - x) ** 2 + (pz - z) ** 2 > reach * reach) continue;
       samples++;
-      if (covered(x + dx, z + dz, 6)) built++;
+      let beside = false, low = Infinity, high = -Infinity;
+      for (const s of around) {
+        const { min, max } = s.box;
+        if (px < min.x - STREET || px > max.x + STREET || pz < min.z - STREET || pz > max.z + STREET) continue;
+        const far = gap(px, pz, s);
+        if (far <= STREET) beside = true;
+        if (!far) { low = Math.min(low, s.low); high = Math.max(high, s.high); }
+      }
+      if (beside) built++;
+      if (high > low) floors += Math.max(1, (high - low) / STOREY);
     }
-    return samples ? built / samples : 0;
+    return { built: built / samples, floors: floors / samples };
   };
-}
-
-/** One score, for a caller that does not keep the index. */
-export function builtUp(x: number, z: number, buildings: readonly Building[] = [], reach = 72) {
-  return builtUpOf(buildings)(x, z, reach);
 }
