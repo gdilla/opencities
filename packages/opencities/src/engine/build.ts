@@ -41,7 +41,7 @@ import type { Gate } from "./gates.ts";
 import { type Beyond, buildBeyond, buildHills, type Deck, type DeckPaths, decksOf, footing, type Ground, groundOf, type Hills, liningOf } from "./hills.ts";
 import { MEADOW, wildColor } from "./garden-kinds.mjs";
 import { sandOnIslands } from "./islets.ts";
-import { BOX, fallBox, floorOf, MELT, snowLine } from "./weather.ts";
+import { BOX, fallBox, floorOf, MELT, snowLine, streetWetness } from "./weather.ts";
 import { buildingFragment, buildingVertex, carFragment, carVertex, FACADE, fallFragment, fallVertex, flatFragment, flatVertex, LIGHT, lightFragment, lightVertex, type Look, shadowFragment, shadowVertex, skyFragment, skyVertex } from "./shaders.ts";
 
 /** Bare soil, young crops, lush ones, and tall grass, whose stems `explore/meadow.ts` draws close by. */
@@ -285,6 +285,7 @@ export async function buildCity(data: SceneData, look: Look, extras: Extras & { 
   lamp.off();
   scene.add(lamp.group);
   const storm = { value: 0 }, falling = { value: 0 }, snow = { value: 0 }, bloom = { value: Number(inSeason(extras.blossoms, extras.day ?? undefined)) }, merry = { value: 0 };
+  const streetWet = { value: 0 };
   /** What stands on each square, kept so that Christmas lights can be hung on it. */
   const homes: Rows[] = [];
   const tones = { value: ["#ff7a3d", "#ffc93c", "#5aa9ff", "#2fbf71"].map((c) => new THREE.Color(c)) }, helping = { value: 0 };
@@ -1005,7 +1006,7 @@ export async function buildCity(data: SceneData, look: Look, extras: Extras & { 
     /** The sun as it stands now, for its flare in the lens. */
     sun: () => ({ disc: light.uniforms.uDisc.value as THREE.Vector3, tint: light.uniforms.uGlare.value as THREE.Vector3, much: (1 - light.uniforms.uNight.value) * (1 - storm.value) }),
     /** What a new surface needs to share the city's light, shadows and weather. */
-    skin: { defines: extra.defines, uniforms: { uTime: time, ...extra.uniforms, ...sun, ...surfaces.uniforms }, small: detail.small, localPaving: extras.style === "islamabad" },
+    skin: { defines: extra.defines, uniforms: { uTime: time, uRoadWet: streetWet, ...extra.uniforms, ...sun, ...surfaces.uniforms }, small: detail.small, localPaving: extras.style === "islamabad" },
     terrain: data.hills?.level ? undefined : hills?.material,
     /** The businesses whose names hang on an upper floor. */
     upstairs: () => upstairs,
@@ -1215,6 +1216,7 @@ export async function buildCity(data: SceneData, look: Look, extras: Extras & { 
       toward(helping, help);
       toward(storm, gray);
       toward(falling, weather ? 1 : 0);
+      if (glints.GLINTS && !glints.GLINT_PLATE) streetWet.value = streetWetness(streetWet.value, weather === "rain" ? falling.value : 0, step);
       toward(snow, weather === "snow" ? 1 : 0);
       toward(bloom, flowering);
       toward(rain.level, weather === "rain" ? 0.4 : 0);

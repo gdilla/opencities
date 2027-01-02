@@ -2152,9 +2152,13 @@ const wet = /* glsl */ `
   ) {
     vec3 eye = normalize(cameraPosition - vPos), n = normalize(vec3(-vLie.x, 1.0, -vLie.y));
     float near = 1.0 - smoothstep(8.0, 26.0, vDist), damp = rain.x * (1.0 - rain.y);
-    n.xz += rings(vPos.xz) * 0.055 * rain.y * near;
+    float ripples = rain.y;
+    #if defined(GLINTS) && !defined(GLINT_PLATE)
+    ripples *= uRain;
+    #endif
+    n.xz += rings(vPos.xz) * 0.055 * ripples * near;
     // Falling rain never leaves a puddle quite still, so the edges of what it mirrors waver.
-    n.xz += (vec2(soft(vPos.xz * 3.1 + uTime * 0.7), soft(vPos.xz * 3.1 + 30.0 - uTime * 0.6)) - 0.5) * 0.035 * rain.y * near;
+    n.xz += (vec2(soft(vPos.xz * 3.1 + uTime * 0.7), soft(vPos.xz * 3.1 + 30.0 - uTime * 0.6)) - 0.5) * 0.035 * ripples * near;
     // Water runs down along the street, and changes sides at the top of a hill, where there is none of it.
     float fall = dot(vLie.xy, vec2(vWay.x, vWay.y)), bend = across + 0.5 * soft(vec2(along * 0.25, 3.0)), thread = soft(vec2(bend * 5.0, along * 0.1 + sign(fall) * uTime * 0.45)) * 0.65 + soft(vec2(bend * 11.0, along * 0.3 + sign(fall) * uTime * 0.9)) * 0.35;
     float runs = rain.z * smoothstep(0.02, 0.06, abs(fall)) * smoothstep(0.52, 0.72, thread) * (1.0 - smoothstep(14.0, 45.0, vDist));
@@ -2209,6 +2213,9 @@ export const streetVertex = /* glsl */ `
 export const streetFragment = /* glsl */ `
   #ifdef GLINTS
   ${glints}
+  #ifndef GLINT_PLATE
+  uniform float uRoadWet;
+  #endif
   #endif
   ${pitMask}
   ${fog}
@@ -2392,7 +2399,11 @@ export const streetFragment = /* glsl */ `
     }
     #endif
     c = mix(c, vec3(0.90, 0.92, 0.95), frostAt(vPos.y) * (uWalk > 0.5 ? 0.85 : 0.55));
-    float rain = uRain * (1.0 - frostAt(vPos.y));
+    float rain = uRain;
+    #if defined(GLINTS) && !defined(GLINT_PLATE)
+    rain = max(rain, uRoadWet);
+    #endif
+    rain *= 1.0 - frostAt(vPos.y);
     vec3 water = rain > 0.01 ? rainOn(across, along, half_, rain) : vec3(0.0);
     // Soil drinks the rain, so no puddle stands on it.
     if (soil) water.yz = vec2(0.0);
