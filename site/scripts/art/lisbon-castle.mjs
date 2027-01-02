@@ -7,10 +7,11 @@ import { join } from "node:path";
 import { groundFrom } from "../../../packages/opencities/src/builder/bridges.mjs";
 import { AT, BARBICAN as FROM_NORTH, GROUNDS, pxs, SITE_WALL, TERRACE_WALL } from "./lisbon-castle-plan.mjs";
 import { ShapeUtils, Vector2 } from "three";
+import { withStones } from "./lisbon-castle-stone.mjs";
 import { around, landmark, mix, side } from "./london-kit.mjs";
 
 const { hypot, max, min, cos, sin, round, PI } = Math;
-const WALL = "flood #b5a486", TOWER = "flood #c0b092", INNER = "ashlar #ab9b7f", BATTER = "flood #958b78", RUBBLE = "ashlar #a6977c", PATH = "stone #b3a793", TILE = "slate #a5603f", RED = "brick #a55d42", DARK = "dull #2e2a26", IRON = "metal #3a3c3e", WHITE = "paint #ece9e0";
+const WALL = "ashlar #b5a486", TOWER = "flood #c0b092", INNER = "ashlar #ab9b7f", BATTER = "ashlar-rubble #958b78", RUBBLE = "ashlar-rubble #a6977c", PATH = "stone #b3a793", TILE = "slate #a5603f", RED = "brick #a55d42", DARK = "dull #2e2a26", IRON = "metal #3a3c3e", WHITE = "paint #ece9e0";
 /** Battlements are one step off their wall's color, so the light version doesn't smooth them into the wall. */
 const crest = (m) => m.replace(/[0-9a-f]$/, (c) => (c === "f" ? "e" : (parseInt(c, 16) + 1).toString(16)));
 
@@ -314,13 +315,15 @@ const gates = [[[1416, 800], [1413, 536], 0.68, 2.6, 1.8, 98.2], [[865, 900], [8
   const f = side(...pxs(a, b));
   return { width, height: round((top - ZERO) * 10) / 10, ends: [1, -thick - 1].map((o) => f.plan(u * f.long, o)).map(([x, y]) => [AT[0] + y / 111320, AT[1] + x / (111320 * cos((AT[0] * PI) / 180))].map((v) => round(v * 1e6) / 1e6)) };
 });
-await landmark(castle, {
+/** Rubble on the foot of the barbican and on old inner walls, and blocks on the rest. */
+const stones = (draw) => withStones(draw, (name) => ({ flood: "blocks", ashlar: "blocks", "ashlar-rubble": "rubble", "stone-cobbles": "cobbles", "dull-earth": "earth" })[name]);
+await landmark(stones(castle), {
   ...SOURCE, id: "castelo-de-sao-jorge", name: "Castelo de São Jorge", building: "r19072300", at: AT, zero: ZERO, turn: 0, hollow: true, gates,
   replaces: ["r19072289", "r19072290", "r19072291", "r19072297", "r19072299"], notes: ABOUT,
   parts: [
-    { draw: lourenco, id: "torre-de-sao-lourenco", name: "Torre de São Lourenço", building: "w591833135", hollow: true, ...SOURCE },
+    { draw: stones(lourenco), id: "torre-de-sao-lourenco", name: "Torre de São Lourenço", building: "w591833135", hollow: true, ...SOURCE },
     { draw: museum, id: "nucleo-museologico-do-castelo", name: "Núcleo Museológico do Castelo de São Jorge", building: "w168984058", hollow: true, ...SOURCE },
-    { draw: terraces, id: "castelo-de-sao-jorge-walls", name: "Castelo de São Jorge", building: "w83388539", hollow: true, gates, ...SOURCE },
+    { draw: stones(terraces), id: "castelo-de-sao-jorge-walls", name: "Castelo de São Jorge", building: "w83388539", hollow: true, gates, ...SOURCE },
   ],
 });
 // Walls that the models draw, so the map's own don't stand beside them. `npm run fences` reads the list.

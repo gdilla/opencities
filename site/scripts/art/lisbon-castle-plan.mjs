@@ -19,7 +19,7 @@ export const near = (line, [x, y]) => { let d = Infinity; for (let i = 0; i + 1 
 /** Where the ground is fine: the castle hill down to the streets around it. */
 export const inBox = ([x, y]) => x > -165 && x < 205 && y > -265 && y < 150;
 
-const EARTH = "dull #a3947a", COBBLE = "stone #aaa195", DRY = "lawn #8c8a58", LAWN = "lawn #6c8049", DIRT = "dull #b9aa8f";
+const EARTH = "dull-earth #a3947a", COBBLE = "stone-cobbles #aaa195", DRY = "lawn #8c8a58", LAWN = "lawn #6c8049", DIRT = "dull-earth #b9aa8f";
 /** Lawns, paths and yards, traced from the aerial photo of 2025. Under the crowns of trees their edges are estimated. `lift` keeps one above another. */
 export const GROUNDS = [
   // The grove and the terraces, and the earth inside the two courts.
@@ -52,3 +52,5 @@ export const SLOPES = [
   [[138.5, 60], [146, 40], [152, 20], [151, 0], [146, -20], [150, -45], [140, -55], [137, -20], [135.8, -5], [137, 10], [138, 36]],
 ];
 GROUNDS.push(...SLOPES.map((plan) => ({ m: SLOPE, lift: 0.06, plan })));
+/** The cobbled lanes and yards of the old quarter inside the outer walls, under its houses. The map's satellite picture is too coarse for them and shows the red of the roofs on the street. */
+GROUNDS.unshift({ m: "stone-cobbles #a9a297", lift: 0.05, plan: [[-9, -88], [-4, -100], [6, -112], [12, -136], [24, -146], [42, -160], [42, -196], [80, -200], [130, -180], [150, -142], [150, -92], [139, -54], [134, -4], [97.5, 1], [92, -18], [78, -26], [66, -28], [44, -43], [26, -52], [16, -67], [4, -76]] });
